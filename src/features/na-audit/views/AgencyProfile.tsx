@@ -17,10 +17,11 @@ import { useApi } from '../hooks/useApi';
 import { getLgu } from '../services/api/betterGovApi';
 import { coaLinks } from '../services/api/coaApi';
 import { agencyDisplayName, flattenFindings } from '../services/adapters/auditAdapter';
-import { Card, CardHeader, EmptyState, ErrorState, LoadingSkeleton, OpinionBadge, SourceReference, StatCard, FilterSelect } from '../components/ui';
+import { Card, CardHeader, EmptyState, ErrorState, LoadingSkeleton, OpinionBadge, SourceReference, StatCard, FilterSelect, tdCls, tdNumCls, thCls, thNumCls } from '../components/ui';
 import { ChartShell } from '../components/Layout';
 import { fmtAxisB, fmtNum, fmtPct, fmtPhp, fmtPhpShort, titleCaseType } from '../lib/format';
 import { GOV_SOURCES } from '../services/api/governmentSources';
+import { cn } from '../lib/cn';
 
 export default function AgencyProfile() {
   const { slug = '' } = useParams();
@@ -56,6 +57,24 @@ export default function AgencyProfile() {
     opinion: o.opinion,
     findings: o.findings?.length ?? 0,
   }));
+
+  // 2002–2007 granular line items (present only when inspecting those years)
+  const humanize = (k: string) =>
+    k
+      .replace(/_php$/, '')
+      .replace(/\bira\b/g, 'IRA')
+      .replace(/\bmooe\b/g, 'MOO&E')
+      .replace(/\bppe\b/g, 'PPE')
+      .replace(/_/g, ' ')
+      .replace(/\b\w/g, (c) => c.toUpperCase());
+  const lineBlocks: { title: string; items: [string, number | null][] }[] = [
+    { title: 'Financial position — line items (CY 2002–2007)', items: Object.entries(rs?.statement_of_financial_position?.line_items_2002_2007 ?? {}) as [string, number | null][] },
+    { title: 'Financial performance — line items (CY 2002–2007)', items: Object.entries(rs?.statement_of_financial_performance?.line_items_2002_2007 ?? {}) as [string, number | null][] },
+    { title: 'Cash flows — line items (CY 2003–2007)', items: Object.entries(rs?.statement_of_cash_flows?.line_items_2003_2007 ?? {}) as [string, number | null][] },
+  ].filter((b) => b.items.length > 0);
+
+  const peer = d.per_capita_metrics?.peer_benchmark;
+  const barangays = [...(d.barangay_aggregates ?? [])].sort((a, b) => a.fy - b.fy);
 
   return (
     <div className="fade-up">
@@ -138,7 +157,7 @@ export default function AgencyProfile() {
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
                 <XAxis dataKey="year" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
                 <YAxis tickFormatter={fmtAxisB} tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} width={64} />
-                <Tooltip formatter={(v: any) => fmtPhpShort(v * 1e9)} labelFormatter={(y) => `CY ${y}`} />
+                <Tooltip formatter={(v: unknown) => fmtPhpShort(Number(v) * 1e9)} labelFormatter={(y) => `CY ${y}`} />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
                 <Area type="monotone" dataKey="assetsB" name="Assets" stroke="#1d4ed8" strokeWidth={2} fill="#1d4ed8" fillOpacity={0.12} />
                 <Area type="monotone" dataKey="revenueB" name="Revenue" stroke="#d4a843" strokeWidth={2} fill="#d4a843" fillOpacity={0.08} />
@@ -156,7 +175,7 @@ export default function AgencyProfile() {
                   <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
                   <XAxis dataKey="year" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
                   <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
-                  <Tooltip formatter={(v: any, name: any) => (name === 'Findings' ? `${fmtNum(v)} itemised findings` : v)} labelFormatter={(y) => `CY ${y}`} />
+                  <Tooltip formatter={(v: unknown, name: unknown) => (name === 'Findings' ? `${fmtNum(Number(v))} itemised findings` : String(v))} labelFormatter={(y) => `CY ${y}`} />
                   <Bar dataKey="findings" name="Findings" fill="#172554" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
@@ -238,6 +257,95 @@ export default function AgencyProfile() {
           </table>
         </div>
       </Card>
+
+      {peer && (
+        <Card className="mb-5">
+          <CardHeader
+            title="Per-capita peer benchmarks"
+            sub={`Compared with peer group “${d.per_capita_metrics?.peer_benchmark_group ?? 'peer LGUs'}” (${fmtNum(peer.count)} LGUs, medians)`}
+          />
+          <div className="scroll-thin overflow-x-auto">
+            <table className="data-table w-full min-w-[560px] border-collapse text-left">
+              <thead>
+                <tr>
+                  <th className={thCls}>Metric (inspected year)</th>
+                  <th className={thNumCls}>{name}</th>
+                  <th className={thNumCls}>Peer median</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                <tr>
+                  <td className={tdCls}>Assets per capita</td>
+                  <td className={tdNumCls}>{fmtPhp(d.per_capita_metrics?.assets_per_capita_php)}</td>
+                  <td className={tdNumCls}>{fmtPhp(peer.medianAssetsPc)}</td>
+                </tr>
+                <tr>
+                  <td className={tdCls}>Revenue per capita</td>
+                  <td className={tdNumCls}>{fmtPhp(d.per_capita_metrics?.revenue_per_capita_php)}</td>
+                  <td className={tdNumCls}>{fmtPhp(peer.medianRevPc)}</td>
+                </tr>
+                <tr>
+                  <td className={tdCls}>Debt-to-assets ratio</td>
+                  <td className={tdNumCls}>{fmtPct(d.per_capita_metrics?.debt_to_assets_pct, 2)}</td>
+                  <td className={tdNumCls}>{fmtPct(peer.medianDebtRatio, 2)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      )}
+
+      {lineBlocks.map((block) => (
+        <Card key={block.title} className="mb-5">
+          <CardHeader title={block.title} sub={`Inspected year CY ${rs?.fiscal_year} · Exact pesos as published`} />
+          <div className="scroll-thin overflow-x-auto">
+            <table className="data-table w-full min-w-[480px] border-collapse text-left">
+              <tbody className="divide-y divide-slate-100">
+                {block.items.map(([k, v]) => (
+                  <tr key={k}>
+                    <td className={tdCls}>{humanize(k)}</td>
+                    <td className={tdNumCls}>{fmtPhp(v)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      ))}
+
+      {barangays.length > 0 && (
+        <Card className="mb-5">
+          <CardHeader title="Barangay aggregates" sub="Rollup of this LGU’s barangays with submitted financial statements, by fiscal year" />
+          <div className="scroll-thin overflow-x-auto">
+            <table className="data-table w-full min-w-[860px] border-collapse text-left">
+              <thead>
+                <tr>
+                  <th className={thCls}>Fiscal year</th>
+                  <th className={thNumCls}>Barangays with FS</th>
+                  <th className={thNumCls}>Submission rate</th>
+                  <th className={thNumCls}>Assets</th>
+                  <th className={thNumCls}>Revenue</th>
+                  <th className={thNumCls}>Expenses</th>
+                  <th className={thNumCls}>Surplus</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {barangays.map((b) => (
+                  <tr key={b.fy}>
+                    <td className={cn(tdCls, 'font-bold text-navy')}>CY {b.fy}</td>
+                    <td className={tdNumCls}>{fmtNum(b.withFs)} / {fmtNum(b.totalBrgys)}</td>
+                    <td className={tdNumCls}>{fmtPct(b.subRate)}</td>
+                    <td className={tdNumCls}>{fmtPhpShort(b.assets)}</td>
+                    <td className={tdNumCls}>{fmtPhpShort(b.revenue)}</td>
+                    <td className={tdNumCls}>{fmtPhpShort(b.expenses)}</td>
+                    <td className={tdNumCls}>{fmtPhpShort(b.surplus)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      )}
 
       <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-5 text-sm leading-relaxed text-amber-900">
         <p className="font-bold">How to verify this profile</p>

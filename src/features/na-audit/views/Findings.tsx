@@ -79,7 +79,7 @@ export default function Findings() {
                   <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" horizontal={false} />
                   <XAxis type="number" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
                   <YAxis type="category" dataKey="category" width={170} tick={{ fontSize: 11, fill: '#334155' }} axisLine={false} tickLine={false} />
-                  <Tooltip formatter={(v: any) => fmtNum(v)} />
+                  <Tooltip formatter={(v: unknown) => fmtNum(Number(v))} />
                   <Bar dataKey="count" name="Findings" fill="#1d4ed8" radius={[0, 6, 6, 0]} />
                 </BarChart>
               </ResponsiveContainer>

@@ -233,7 +233,7 @@ export default function Dashboard() {
                     <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
                     <XAxis dataKey="year" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
                     <YAxis tickFormatter={fmtAxisB} tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} width={64} />
-                    <Tooltip formatter={(v: any) => fmtPhpShort(v * 1e9)} labelFormatter={(y) => `CY ${y}`} />
+                    <Tooltip formatter={(v: unknown) => fmtPhpShort(Number(v) * 1e9)} labelFormatter={(y) => `CY ${y}`} />
                     <Legend wrapperStyle={{ fontSize: 12 }} />
                     <Area type="monotone" dataKey="assetsB" name="Total assets" stroke="#1d4ed8" strokeWidth={2} fill="url(#gAssets)" />
                     <Area type="monotone" dataKey="revenueB" name="Total revenue" stroke="#d4a843" strokeWidth={2} fill="#d4a843" fillOpacity={0.08} />
@@ -277,7 +277,7 @@ export default function Dashboard() {
                       <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" horizontal={false} />
                       <XAxis type="number" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
                       <YAxis type="category" dataKey="category" width={150} tick={{ fontSize: 11, fill: '#334155' }} axisLine={false} tickLine={false} />
-                      <Tooltip formatter={(v: any) => fmtNum(v)} />
+                      <Tooltip formatter={(v: unknown) => fmtNum(Number(v))} />
                       <Bar dataKey="count" name="Findings" radius={[0, 6, 6, 0]}>
                         {fs.byCategory.map((c, i) => (
                           <Cell key={c.category} fill={CHART_COLORS[i % CHART_COLORS.length]} />
@@ -300,7 +300,7 @@ export default function Dashboard() {
                       <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
                       <XAxis dataKey="year" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
                       <YAxis tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
-                      <Tooltip formatter={(v: any) => fmtNum(v)} labelFormatter={(y) => `CY ${y}`} />
+                      <Tooltip formatter={(v: unknown) => fmtNum(Number(v))} labelFormatter={(y) => `CY ${y}`} />
                       <Bar dataKey="count" name="Findings" fill="#172554" radius={[6, 6, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
@@ -311,9 +311,10 @@ export default function Dashboard() {
             </Card>
           </div>
 
-          <div className="grid gap-5 lg:grid-cols-3">
+          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
             <TopList title="Largest provinces by assets" items={d.highlights?.topProvinces} metric={(x) => x.assets} />
             <TopList title="Largest cities by assets" items={d.highlights?.topCities} metric={(x) => x.assets} />
+            <TopList title="Largest municipalities by assets" items={d.highlights?.topMunicipalities} metric={(x) => x.assets} />
             <TopList title="Highest assets per capita" items={d.highlights?.topPerCapita} metric={(x) => (x as HighlightLgu & { assetsPerCapita?: number }).assetsPerCapita} />
           </div>
 

@@ -4,13 +4,16 @@
 
 import { buildQuery, fetchJson } from './apiClient';
 import type {
+  BarangayYearRow,
   CompareData,
+  DiscoveryIndex,
   DossierEnvelope,
   FindingsSummary,
   LguSummary,
   OpinionYearRow,
   OverviewData,
   RegionMeta,
+  RegionYearlyRow,
   SourcesData,
   YearSummary,
 } from '../../types';
@@ -78,10 +81,17 @@ export async function listYears(signal?: AbortSignal): Promise<YearSummary[]> {
 
 export async function getYear(
   year: number,
-  params: { type?: string | undefined; region?: string | undefined; q?: string | undefined; limit?: number | undefined; offset?: number } = {},
+  params: {
+    type?: string | undefined;
+    region?: string | undefined;
+    q?: string | undefined;
+    limit?: number | undefined;
+    offset?: number | undefined;
+    include_barangays?: boolean | undefined;
+  } = {},
   signal?: AbortSignal | undefined,
-): Promise<{ summary: YearSummary; lgus: LguSummary[]; totalLgus?: number }> {
-  const r = await fetchJson<Envelope<{ summary: YearSummary; lgus: LguSummary[] }>>(
+): Promise<{ summary: YearSummary; lgus: LguSummary[]; barangays?: BarangayYearRow[]; totalLgus?: number }> {
+  const r = await fetchJson<Envelope<{ summary: YearSummary; lgus: LguSummary[]; barangays?: BarangayYearRow[] }>>(
     `${API_BASE}/years/${year}${buildQuery({ limit: 50, ...params })}`,
     signal,
   );
@@ -127,16 +137,33 @@ export async function getRegion(
   code: string,
   params: { type?: string | undefined; limit?: number | undefined; offset?: number } = {},
   signal?: AbortSignal | undefined,
-): Promise<{ region: RegionMeta; yearlyTotals: unknown[]; lgus: LguSummary[]; totalMatching: number }> {
+): Promise<{
+  region: RegionMeta;
+  yearlyTotals: RegionYearlyRow[];
+  yearlyByTier: Record<string, RegionYearlyRow[]>;
+  lgus: LguSummary[];
+  totalMatching: number;
+}> {
   const r = await fetchJson<
-    Envelope<{ region: RegionMeta; yearly_totals: unknown[]; lgus: LguSummary[] }>
+    Envelope<{
+      region: RegionMeta;
+      yearly_totals: RegionYearlyRow[];
+      yearly_by_tier?: Record<string, RegionYearlyRow[]>;
+      lgus: LguSummary[];
+    }>
   >(`${API_BASE}/regions/${encodeURIComponent(code)}${buildQuery({ limit: 100, ...params })}`, signal);
   return {
     region: r.data.region,
     yearlyTotals: r.data.yearly_totals ?? [],
+    yearlyByTier: r.data.yearly_by_tier ?? {},
     lgus: r.data.lgus ?? [],
     totalMatching: Number(r.meta['total_lgus_matching'] ?? r.data.lgus?.length ?? 0),
   };
+}
+
+/** Live discovery index (GET /api/v1): service meta + endpoint list. */
+export async function getDiscovery(signal?: AbortSignal | undefined): Promise<DiscoveryIndex> {
+  return fetchJson<DiscoveryIndex>(`${API_BASE}`, signal);
 }
 
 export async function getSources(signal?: AbortSignal): Promise<SourcesData> {

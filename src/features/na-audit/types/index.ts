@@ -118,6 +118,7 @@ export interface ReconstructedStatement {
     equity_php?: number | null | undefined;
     assets_yoy_pct?: number | null | undefined;
     equity_yoy_pct?: number | null | undefined;
+    line_items_2002_2007?: Record<string, number | null> | null | undefined;
   };
   statement_of_financial_performance?: {
     revenue_php?: number | null | undefined;
@@ -125,11 +126,13 @@ export interface ReconstructedStatement {
     surplus_deficit_php?: number | null | undefined;
     revenue_yoy_pct?: number | null | undefined;
     surplus_yoy_pct?: number | null | undefined;
+    line_items_2002_2007?: Record<string, number | null> | null | undefined;
   };
   statement_of_cash_flows?: {
     cash_beginning_php?: number | null | undefined;
     net_cash_flow_php?: number | null | undefined;
     cash_ending_php?: number | null | undefined;
+    line_items_2003_2007?: Record<string, number | null> | null | undefined;
   };
   audit_opinion?: {
     fy: number;
@@ -161,7 +164,54 @@ export interface LguDossier {
     years_with_findings?: number[] | undefined;
     latest_year_with_findings?: number | null | undefined;
   };
-  barangay_aggregates?: unknown[];
+  barangay_aggregates?: BarangayAggregate[];
+}
+
+/** Per-LGU barangay aggregates by fiscal year (dossier). */
+export interface BarangayAggregate {
+  fy: number;
+  totalBrgys?: number | null;
+  withFs?: number | null;
+  subRate?: number | null;
+  assets?: number | null;
+  liabilities?: number | null;
+  equity?: number | null;
+  revenue?: number | null;
+  expenses?: number | null;
+  surplus?: number | null;
+}
+
+/** Barangay rollup row from GET /years/{year}?include_barangays=true. */
+export interface BarangayYearRow {
+  parent_slug: string;
+  lgu_name: string;
+  province?: string | null;
+  region?: string;
+  total_barangays?: number | null;
+  barangays_with_fs?: number | null;
+  submission_rate_pct?: number | null;
+  assets_php?: number | null;
+  revenue_php?: number | null;
+  expenses_php?: number | null;
+  surplus_php?: number | null;
+}
+
+/** Regional yearly series row (GET /regions/{code}). */
+export interface RegionYearlyRow {
+  year: number;
+  lguCount?: number;
+  assets?: number;
+  liabilities?: number;
+  equity?: number;
+  revenue?: number;
+  expenses?: number;
+  surplus?: number;
+}
+
+/** Live discovery index from GET /api/v1. */
+export interface DiscoveryIndex {
+  meta?: Record<string, string>;
+  endpoints?: string[] | Record<string, string>;
 }
 
 export interface DossierEnvelope {
@@ -207,6 +257,13 @@ export interface FindingsSummary {
   byYear: { year: number; count: number }[];
 }
 
+export interface PeerBenchmark {
+  count?: number;
+  medianAssetsPc?: number;
+  medianRevPc?: number;
+  medianDebtRatio?: number;
+}
+
 export interface OverviewData {
   years?: number[] | undefined;
   latestYear?: number | undefined;
@@ -215,6 +272,7 @@ export interface OverviewData {
   regionsMeta?: RegionMeta[];
   opinionsByYear?: OpinionYearRow[];
   findingsSummary?: FindingsSummary;
+  peerBenchmarks?: Record<string, PeerBenchmark>;
   highlights?: {
     topProvinces?: HighlightLgu[];
     topCities?: HighlightLgu[];

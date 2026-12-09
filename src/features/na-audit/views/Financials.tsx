@@ -12,10 +12,10 @@ import {
 } from 'recharts';
 import { X } from 'lucide-react';
 import { useApi } from '../hooks/useApi';
-import { compareLgus, listLgus } from '../services/api/betterGovApi';
+import { compareLgus, getOverview, listLgus } from '../services/api/betterGovApi';
 import AgencyPicker from '../components/AgencyPicker';
 import type { LguSummary } from '../types';
-import { Card, CardHeader, EmptyState, ErrorState, FilterSelect, LoadingSkeleton, OpinionBadge, PageHeader, SourceReference } from '../components/ui';
+import { Card, CardHeader, EmptyState, ErrorState, FilterSelect, LoadingSkeleton, OpinionBadge, PageHeader, SourceReference, tdCls, tdNumCls, thCls, thNumCls } from '../components/ui';
 import { ChartShell } from '../components/Layout';
 import { fmtAxisB, fmtNum, fmtPhp, fmtPhpShort } from '../lib/format';
 
@@ -63,6 +63,12 @@ export default function Financials() {
 
   // Industry-standard leaderboard (largest by assets) via live directory endpoint.
   const leaders = useApi((s) => listLgus({ sort: 'assets', order: 'desc', limit: 8, signal: s }));
+
+  // Peer-group medians from the national overview (context for comparisons).
+  const overview = useApi((s) => getOverview(s));
+  const peerRows = Object.entries(overview.data?.peerBenchmarks ?? {})
+    .map(([group, b]) => ({ group, ...b }))
+    .sort((a, b) => a.group.localeCompare(b.group));
 
   return (
     <div>
@@ -131,9 +137,9 @@ export default function Financials() {
                     width={76}
                   />
                   <Tooltip
-                    formatter={(v: any, name: any) => {
+                    formatter={(v: unknown, name: unknown) => {
                       const p = picked.find((x) => x.slug === name);
-                      return [fmtPhp(v), p?.name ?? name];
+                      return [fmtPhp(Number(v)), p?.name ?? String(name)];
                     }}
                     labelFormatter={(y) => `CY ${y}`}
                   />
@@ -211,6 +217,50 @@ export default function Financials() {
                     <td className="px-5 py-3"><OpinionBadge opinion={l.latest_opinion} /></td>
                   </tr>
                 ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+
+      <Card className="mt-5">
+        <CardHeader
+          title="Peer-group medians (context)"
+          sub="Median assets/revenue per capita and debt ratio by LGU tier & income class · Source: BetterGov /overview"
+          right={<SourceReference label="BetterGov overview peer benchmarks" href="https://audits.bettergov.ph/docs" />}
+        />
+        {overview.loading && <div className="p-5"><LoadingSkeleton rows={4} /></div>}
+        {overview.error && !overview.loading && (
+          <div className="p-5 text-sm text-slate-400">Peer medians unavailable right now — the live API did not return them.</div>
+        )}
+        {peerRows.length > 0 && (
+          <div className="scroll-thin max-h-[420px] overflow-auto">
+            <table className="data-table w-full min-w-[760px] border-collapse text-left">
+              <thead>
+                <tr>
+                  <th className={thCls}>Peer group</th>
+                  <th className={thNumCls}>LGUs</th>
+                  <th className={thNumCls}>Median assets / capita</th>
+                  <th className={thNumCls}>Median revenue / capita</th>
+                  <th className={thNumCls}>Median debt-to-assets</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {peerRows.map((r) => {
+                  const [tier, cls] = r.group.split(':');
+                  return (
+                    <tr key={r.group}>
+                      <td className={tdCls}>
+                        <span className="font-bold capitalize text-navy">{tier ?? r.group}</span>
+                        {cls ? <span className="text-slate-400"> · {cls} class</span> : null}
+                      </td>
+                      <td className={tdNumCls}>{fmtNum(r.count)}</td>
+                      <td className={tdNumCls}>{fmtPhp(r.medianAssetsPc)}</td>
+                      <td className={tdNumCls}>{fmtPhp(r.medianRevPc)}</td>
+                      <td className={tdNumCls}>{r.medianDebtRatio != null ? `${r.medianDebtRatio.toFixed(2)}%` : '—'}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CheckCircle2, ExternalLink, FileText, Globe, XCircle } from 'lucide-react';
 import { useApi } from '../hooks/useApi';
-import { getOpinions, getOverview, getSources, pingApi } from '../services/api/betterGovApi';
+import { getDiscovery, getOpinions, getOverview, getSources, pingApi } from '../services/api/betterGovApi';
 import { coaLinks, COA_NOTE } from '../services/api/coaApi';
 import { GOV_SOURCES } from '../services/api/governmentSources';
 import { Card, CardHeader, ErrorState, LoadingSkeleton, PageHeader } from '../components/ui';
@@ -30,6 +30,7 @@ export default function Sources() {
   const sources = useApi((s) => getSources(s));
   const overview = useApi((s) => getOverview(s));
   const opinions = useApi((s) => getOpinions({ limit: 1 }, s));
+  const discovery = useApi((s) => getDiscovery(s));
 
   useEffect(() => {
     const ctrl = new AbortController();
@@ -142,10 +143,11 @@ export default function Sources() {
                   ['GET /api/v1/lgus?q=&type=&region=&opinion=&income_class=&sort=&limit=&offset=', 'Agency directory with server-side search, filters, sorting, pagination'],
                   ['GET /api/v1/lgus/{slug}?year=', 'Agency dossier: statements, opinion history, itemised findings (CY 2017–2025), per-capita metrics'],
                   ['GET /api/v1/opinions', 'Opinion trends + national findings-by-category/year summary'],
-                  ['GET /api/v1/years · /years/{year}', 'Reports library and per-year nationwide snapshots'],
-                  ['GET /api/v1/regions · /regions/{code}', 'Regional summaries and rosters'],
+                  ['GET /api/v1/years · /years/{year}', 'Reports library, per-year snapshots, and barangay aggregates (?include_barangays=true)'],
+                  ['GET /api/v1/regions · /regions/{code}', 'Regional summaries, tier series, and LGU rosters'],
                   ['GET /api/v1/compare?slugs=&metric=&year=', 'Financial Statements explorer (2–5 LGUs)'],
                   ['GET /api/v1/sources', 'Accounting eras, PSGC coverage, archive links (this page)'],
+                  ['GET /api/v1', 'Live discovery index: service meta + endpoint list (shown in bulk archives above)'],
                 ].map(([ep, use]) => (
                   <tr key={ep} className="hover:bg-slate-50">
                     <td className="px-5 py-3 font-mono text-xs font-semibold text-brand">{ep}</td>
@@ -236,12 +238,24 @@ export default function Sources() {
                 <p className="font-bold text-navy">Bulk archives (BetterGov-published)</p>
                 <ul className="mt-2 space-y-1.5 text-slate-500">
                   {archives.sqlite_database && (
-                    <li><a className="font-semibold text-brand hover:underline" href={archives.sqlite_database} target="_blank" rel="noreferrer">SQLite database download</a> <span className="text-xs text-slate-400">(for researchers — Na-Audit itself runs entirely in-browser)</span></li>
+                    <li><a className="font-semibold text-brand hover:underline" href={archives.sqlite_database} target="_blank" rel="noreferrer">SQLite database download</a> <span className="text-xs text-slate-400">(verified reachable · for researchers — Na-Audit itself runs entirely in-browser)</span></li>
                   )}
                   {(archives.csv_exports ?? []).map((u) => (
-                    <li key={u}><a className="font-mono text-xs font-semibold text-brand hover:underline" href={u} target="_blank" rel="noreferrer">{u.replace('https://audits-assets.bettergov.ph/', '')}</a></li>
+                    <li key={u} className="font-mono text-xs text-slate-400 line-through decoration-slate-300">
+                      {u.replace('https://audits-assets.bettergov.ph/', '')}
+                    </li>
                   ))}
                 </ul>
+                <p className="mt-2 text-xs leading-relaxed text-amber-700">
+                  CSV exports and verification manifests listed by the API currently return HTTP 404
+                  (verified December 2026) — use the live APIJSON endpoints above or the SQLite download instead.
+                  Na-Audit does not link to dead downloads.
+                </p>
+                {discovery.data?.meta && (
+                  <p className="mt-2 text-xs text-slate-400">
+                    Discovery index (GET /api/v1): {Object.entries(discovery.data.meta).filter(([k]) => k !== 'disclaimer').map(([k, v]) => `${k}: ${v}`).join(' · ')}
+                  </p>
+                )}
                 {sources.data.psgc_enrichment && (
                   <p className="mt-3 text-xs text-slate-400">
                     PSGC enrichment:{' '}

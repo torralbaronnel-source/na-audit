@@ -4,8 +4,8 @@ import { ExternalLink, Search } from 'lucide-react';
 import { useApi } from '../hooks/useApi';
 import { getYear } from '../services/api/betterGovApi';
 import { coaLinks } from '../services/api/coaApi';
-import { Card, CardHeader, EmptyState, ErrorState, FilterSelect, LoadingSkeleton, OpinionBadge, SourceReference, StatCard, inputCls } from '../components/ui';
-import { fmtNum, fmtPhpShort, titleCaseType } from '../lib/format';
+import { Card, CardHeader, EmptyState, ErrorState, FilterSelect, LoadingSkeleton, OpinionBadge, SourceReference, StatCard, inputCls, tdCls, tdNumCls, thCls, thNumCls } from '../components/ui';
+import { fmtNum, fmtPct, fmtPhpShort, titleCaseType } from '../lib/format';
 import { cn } from '../lib/cn';
 
 export default function ReportDetail() {
@@ -15,6 +15,7 @@ export default function ReportDetail() {
   const [region, setRegion] = useState('');
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
+  const [showBrgy, setShowBrgy] = useState(false);
 
   const state = useApi(
     (s) => getYear(y, { type: type || undefined, region: region || undefined, q: q || undefined, limit: 25, offset: (page - 1) * 25 }, s),
@@ -176,8 +177,120 @@ export default function ReportDetail() {
               </div>
             </div>
           </Card>
+
+          {showBrgy ? (
+            <BarangaysSection year={y} region={region} q={q} />
+          ) : (
+            <Card className="p-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="font-display text-[15px] font-bold text-navy">Barangay aggregates</p>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    Per-parent-LGU rollups of barangay financial statements for CY {y} (barangays with submitted FS).
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowBrgy(true)}
+                  className="rounded-lg bg-navy px-4 py-2 text-sm font-semibold text-white"
+                >
+                  Load barangay data
+                </button>
+              </div>
+            </Card>
+          )}
         </>
       )}
     </div>
+  );
+}
+
+function BarangaysSection({ year, region, q }: { year: number; region: string; q: string }) {
+  const [bPage, setBPage] = useState(1);
+  const state = useApi(
+    (s) =>
+      getYear(
+        year,
+        {
+          region: region || undefined,
+          q: q || undefined,
+          include_barangays: true,
+          limit: 25,
+          offset: (bPage - 1) * 25,
+        },
+        s,
+      ),
+    [year, region, q, bPage],
+  );
+  const rows = state.data?.barangays ?? [];
+
+  return (
+    <Card className="overflow-hidden">
+      <CardHeader
+        title={`Barangay aggregates — CY ${year}`}
+        sub="Parent-LGU rollups · Barangay FS coverage from CY 2010 in this dataset"
+        right={<SourceReference label="BetterGov /years?include_barangays=true" href="https://audits.bettergov.ph/docs" />}
+      />
+      {state.loading && (
+        <div className="p-4"><LoadingSkeleton rows={4} /></div>
+      )}
+      {state.error && !state.loading && (
+        <div className="p-5"><ErrorState message={state.error} onRetry={state.reload} /></div>
+      )}
+      {!state.loading && !state.error && rows.length === 0 && (
+        <div className="p-5">
+          <EmptyState
+            title="No barangay rows returned"
+            message={year < 2010 ? 'Barangay aggregates in this dataset start CY 2010.' : 'No barangay aggregates match these filters for this year.'}
+          />
+        </div>
+      )}
+      {rows.length > 0 && (
+        <>
+          <div className="scroll-thin overflow-x-auto">
+            <table className="data-table w-full min-w-[940px] border-collapse text-left">
+              <thead>
+                <tr>
+                  <th className={thCls}>Parent LGU</th>
+                  <th className={thCls}>Region</th>
+                  <th className={thNumCls}>Barangays with FS</th>
+                  <th className={thNumCls}>Submission rate</th>
+                  <th className={thNumCls}>Assets</th>
+                  <th className={thNumCls}>Revenue</th>
+                  <th className={thNumCls}>Expenses</th>
+                  <th className={thNumCls}>Surplus</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {rows.map((b) => (
+                  <tr key={b.parent_slug}>
+                    <td className={cn(tdCls, 'font-bold text-navy')}>
+                      <Link to={`/agencies/${b.parent_slug}`} className="hover:text-brand">
+                        {b.lgu_name}
+                      </Link>
+                      {b.province ? <span className="font-medium text-slate-400"> · {b.province}</span> : null}
+                    </td>
+                    <td className={tdCls}>{b.region ?? '—'}</td>
+                    <td className={tdNumCls}>{fmtNum(b.barangays_with_fs)} / {fmtNum(b.total_barangays)}</td>
+                    <td className={tdNumCls}>{fmtPct(b.submission_rate_pct)}</td>
+                    <td className={cn(tdNumCls, 'font-bold text-navy')}>{fmtPhpShort(b.assets_php)}</td>
+                    <td className={tdNumCls}>{fmtPhpShort(b.revenue_php)}</td>
+                    <td className={tdNumCls}>{fmtPhpShort(b.expenses_php)}</td>
+                    <td className={tdNumCls}>{fmtPhpShort(b.surplus_php)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="flex items-center justify-between border-t border-slate-100 px-5 py-3">
+            <p className="text-xs text-slate-400">Barangay page {bPage} (25 parent LGUs per page)</p>
+            <div className="flex gap-2">
+              <button disabled={bPage <= 1} onClick={() => setBPage(bPage - 1)} className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold disabled:opacity-40">Previous</button>
+              <button disabled={rows.length < 25} onClick={() => setBPage(bPage + 1)} className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold disabled:opacity-40">Next</button>
+            </div>
+          </div>
+        </>
+      )}
+    </Card>
   );
 }

@@ -12,6 +12,7 @@ import {
   Info,
   LayoutDashboard,
   ListChecks,
+  Map as MapIcon,
   Menu,
   Scale,
   SearchCheck,
@@ -28,6 +29,7 @@ const NAV_GROUPS = [
       { to: '/agencies', label: 'Agencies & LGUs', icon: Building2, desc: 'Profiles, opinions & financials per LGU' },
       { to: '/reports', label: 'Audit Reports', icon: BookOpen, desc: 'COA report library by fiscal year' },
       { to: '/financial-statements', label: 'Financial Statements', icon: BarChart3, desc: 'Compare LGUs, CY 2002–2025' },
+      { to: '/regions', label: 'Regions', icon: MapIcon, desc: '18 regions: trends, tiers & LGU roster' },
     ],
   },
   {

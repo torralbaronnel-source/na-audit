@@ -16,11 +16,13 @@ import { Route as AgenciesRouteImport } from './routes/agencies'
 import { Route as FinancialStatementsRouteImport } from './routes/financial-statements'
 import { Route as FindingsRouteImport } from './routes/findings'
 import { Route as RecommendationsRouteImport } from './routes/recommendations'
+import { Route as RegionsRouteImport } from './routes/regions'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as SourcesRouteImport } from './routes/sources'
 import { Route as TimelineRouteImport } from './routes/timeline'
 import { Route as AgenciesSlugRouteImport } from './routes/agencies_.$slug'
 import { Route as FindingsIdRouteImport } from './routes/findings_.$id'
+import { Route as RegionsCodeRouteImport } from './routes/regions_.$code'
 import { Route as ReportsYearRouteImport } from './routes/reports_.$year'
 import { Route as AgenciesSlugReportRouteImport } from './routes/agencies_.$slug.report'
 
@@ -59,6 +61,11 @@ const RecommendationsRoute = RecommendationsRouteImport.update({
   path: '/recommendations',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RegionsRoute = RegionsRouteImport.update({
+  id: '/regions',
+  path: '/regions',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ReportsRoute = ReportsRouteImport.update({
   id: '/reports',
   path: '/reports',
@@ -84,6 +91,11 @@ const FindingsIdRoute = FindingsIdRouteImport.update({
   path: '/findings/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RegionsCodeRoute = RegionsCodeRouteImport.update({
+  id: '/regions_/$code',
+  path: '/regions/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ReportsYearRoute = ReportsYearRouteImport.update({
   id: '/reports_/$year',
   path: '/reports/$year',
@@ -103,11 +115,13 @@ export interface FileRoutesByFullPath {
   '/financial-statements': typeof FinancialStatementsRoute
   '/findings': typeof FindingsRoute
   '/recommendations': typeof RecommendationsRoute
+  '/regions': typeof RegionsRoute
   '/reports': typeof ReportsRoute
   '/sources': typeof SourcesRoute
   '/timeline': typeof TimelineRoute
   '/agencies/$slug': typeof AgenciesSlugRouteWithChildren
   '/findings/$id': typeof FindingsIdRoute
+  '/regions/$code': typeof RegionsCodeRoute
   '/reports/$year': typeof ReportsYearRoute
   '/agencies/$slug/report': typeof AgenciesSlugReportRoute
 }
@@ -119,11 +133,13 @@ export interface FileRoutesByTo {
   '/financial-statements': typeof FinancialStatementsRoute
   '/findings': typeof FindingsRoute
   '/recommendations': typeof RecommendationsRoute
+  '/regions': typeof RegionsRoute
   '/reports': typeof ReportsRoute
   '/sources': typeof SourcesRoute
   '/timeline': typeof TimelineRoute
   '/agencies/$slug': typeof AgenciesSlugRouteWithChildren
   '/findings/$id': typeof FindingsIdRoute
+  '/regions/$code': typeof RegionsCodeRoute
   '/reports/$year': typeof ReportsYearRoute
   '/agencies/$slug/report': typeof AgenciesSlugReportRoute
 }
@@ -136,11 +152,13 @@ export interface FileRoutesById {
   '/financial-statements': typeof FinancialStatementsRoute
   '/findings': typeof FindingsRoute
   '/recommendations': typeof RecommendationsRoute
+  '/regions': typeof RegionsRoute
   '/reports': typeof ReportsRoute
   '/sources': typeof SourcesRoute
   '/timeline': typeof TimelineRoute
   '/agencies_/$slug': typeof AgenciesSlugRouteWithChildren
   '/findings_/$id': typeof FindingsIdRoute
+  '/regions_/$code': typeof RegionsCodeRoute
   '/reports_/$year': typeof ReportsYearRoute
   '/agencies_/$slug/report': typeof AgenciesSlugReportRoute
 }
@@ -154,11 +172,13 @@ export interface FileRouteTypes {
     | '/financial-statements'
     | '/findings'
     | '/recommendations'
+    | '/regions'
     | '/reports'
     | '/sources'
     | '/timeline'
     | '/agencies/$slug'
     | '/findings/$id'
+    | '/regions/$code'
     | '/reports/$year'
     | '/agencies/$slug/report'
   fileRoutesByTo: FileRoutesByTo
@@ -170,11 +190,13 @@ export interface FileRouteTypes {
     | '/financial-statements'
     | '/findings'
     | '/recommendations'
+    | '/regions'
     | '/reports'
     | '/sources'
     | '/timeline'
     | '/agencies/$slug'
     | '/findings/$id'
+    | '/regions/$code'
     | '/reports/$year'
     | '/agencies/$slug/report'
   id:
@@ -186,11 +208,13 @@ export interface FileRouteTypes {
     | '/financial-statements'
     | '/findings'
     | '/recommendations'
+    | '/regions'
     | '/reports'
     | '/sources'
     | '/timeline'
     | '/agencies_/$slug'
     | '/findings_/$id'
+    | '/regions_/$code'
     | '/reports_/$year'
     | '/agencies_/$slug/report'
   fileRoutesById: FileRoutesById
@@ -203,11 +227,13 @@ export interface RootRouteChildren {
   FinancialStatementsRoute: typeof FinancialStatementsRoute
   FindingsRoute: typeof FindingsRoute
   RecommendationsRoute: typeof RecommendationsRoute
+  RegionsRoute: typeof RegionsRoute
   ReportsRoute: typeof ReportsRoute
   SourcesRoute: typeof SourcesRoute
   TimelineRoute: typeof TimelineRoute
   AgenciesSlugRoute: typeof AgenciesSlugRouteWithChildren
   FindingsIdRoute: typeof FindingsIdRoute
+  RegionsCodeRoute: typeof RegionsCodeRoute
   ReportsYearRoute: typeof ReportsYearRoute
 }
 
@@ -262,6 +288,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RecommendationsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/regions': {
+      id: '/regions'
+      path: '/regions'
+      fullPath: '/regions'
+      preLoaderRoute: typeof RegionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reports': {
       id: '/reports'
       path: '/reports'
@@ -295,6 +328,13 @@ declare module '@tanstack/react-router' {
       path: '/findings/$id'
       fullPath: '/findings/$id'
       preLoaderRoute: typeof FindingsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/regions_/$code': {
+      id: '/regions_/$code'
+      path: '/regions/$code'
+      fullPath: '/regions/$code'
+      preLoaderRoute: typeof RegionsCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reports_/$year': {
@@ -334,11 +374,13 @@ const rootRouteChildren: RootRouteChildren = {
   FinancialStatementsRoute: FinancialStatementsRoute,
   FindingsRoute: FindingsRoute,
   RecommendationsRoute: RecommendationsRoute,
+  RegionsRoute: RegionsRoute,
   ReportsRoute: ReportsRoute,
   SourcesRoute: SourcesRoute,
   TimelineRoute: TimelineRoute,
   AgenciesSlugRoute: AgenciesSlugRouteWithChildren,
   FindingsIdRoute: FindingsIdRoute,
+  RegionsCodeRoute: RegionsCodeRoute,
   ReportsYearRoute: ReportsYearRoute,
 }
 export const routeTree = rootRouteImport

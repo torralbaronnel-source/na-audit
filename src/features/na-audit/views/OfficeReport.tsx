@@ -305,6 +305,41 @@ export default function OfficeReport() {
         </div>
       </Card>
 
+      {/* Barangay aggregates (when published for this LGU) */}
+      {(d.barangay_aggregates ?? []).length > 0 && (
+        <Card className="mb-5">
+          <CardHeader title="Barangay aggregates" sub="This LGU’s barangays with submitted financial statements, by fiscal year (from CY 2010)" />
+          <div className="scroll-thin overflow-x-auto">
+            <table className="data-table w-full min-w-[860px] border-collapse text-left">
+              <thead>
+                <tr>
+                  <th className={thCls}>Fiscal year</th>
+                  <th className={thNumCls}>Barangays with FS</th>
+                  <th className={thNumCls}>Submission rate</th>
+                  <th className={thNumCls}>Assets</th>
+                  <th className={thNumCls}>Revenue</th>
+                  <th className={thNumCls}>Expenses</th>
+                  <th className={thNumCls}>Surplus</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {[...(d.barangay_aggregates ?? [])].sort((a, b) => b.fy - a.fy).map((b) => (
+                  <tr key={b.fy}>
+                    <td className={cn(tdCls, 'font-bold text-navy')}>CY {b.fy}</td>
+                    <td className={tdNumCls}>{fmtNum(b.withFs)} / {fmtNum(b.totalBrgys)}</td>
+                    <td className={tdNumCls}>{fmtPct(b.subRate)}</td>
+                    <td className={tdNumCls}>{fmtPhpShort(b.assets)}</td>
+                    <td className={tdNumCls}>{fmtPhpShort(b.revenue)}</td>
+                    <td className={tdNumCls}>{fmtPhpShort(b.expenses)}</td>
+                    <td className={tdNumCls}>{fmtPhpShort(b.surplus)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      )}
+
       {/* Findings */}
       <Card className="mb-5">
         <CardHeader
