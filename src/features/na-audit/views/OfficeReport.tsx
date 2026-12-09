@@ -314,98 +314,124 @@ export default function OfficeReport() {
         </p>
       </div>
 
-      {/* Documented signals */}
+      {/* Mga senyales — plain-language observations from COA's numbers */}
       <Card className="mb-5">
         <CardHeader
-          title="Documented signals in the published data"
-          sub="Descriptive facts computed from COA/BetterGov records — not Na-Audit conclusions"
+          title="Mga senyales na makikita sa numero ni COA"
+          sub="Mga simpleng pattern sa datos — hindi ito hatol ng Na-Audit. Ang hatol ay kay COA pa rin."
         />
         {!hasSignals ? (
           <div className="p-5">
             <EmptyState
-              title="No signals computed"
-              message="The published data returned too little history to compute descriptive signals for this office. Findings and statements below remain as documented."
+              title="Walang senyales na makita"
+              message="Kakaunti ang datos na nailabas para makagawa ng mga simpleng obserbasyong ito. Ang statements at findings sa ibaba ay buo pa ring makikita."
             />
           </div>
         ) : (
-          <ul className="divide-y divide-slate-100 text-sm">
-            {transitions
-              .filter((t) => t.downgrade)
-              .map((t) => (
-                <li key={`tr-${t.fy}`} className="flex flex-wrap items-center gap-2 px-5 py-3">
-                  <span className="rounded-md bg-red-50 px-2 py-0.5 text-[11px] font-bold text-red-700 ring-1 ring-red-600/20">
-                    Opinion downgrade
+          <>
+            <p className="border-b border-slate-100 px-5 py-3 text-sm leading-relaxed text-slate-600">
+              Bakit may bahaging ito? Para hindi mo na kailangang basahin ang buong report para
+              makita ang malalaking kwento. Bawat linya sa ibaba ay simpleng obserbasyon lang mula
+              sa numero ni COA, may paliwanag sa tabi.
+            </p>
+            <ul className="divide-y divide-slate-100 text-sm">
+              {transitions
+                .filter((t) => t.downgrade)
+                .map((t) => (
+                  <li key={`tr-${t.fy}`} className="flex flex-wrap items-center gap-2 px-5 py-3">
+                    <span className="rounded-md bg-red-50 px-2 py-0.5 text-[11px] font-bold text-red-700 ring-1 ring-red-600/20">
+                      Bumaba ang hatol ni COA
+                    </span>
+                    <span className="text-slate-600">
+                      Noong CY {t.fy}, ang tingin ni COA sa report ay naging mas mahigpit: mula{" "}
+                      <strong className="text-navy">{t.from}</strong> patungong{" "}
+                      <strong className="text-navy">{t.to}</strong>. Ibig sabihin, noong nakaraang
+                      taon ay mas maayos ang tingin nila; ngayon, may mas maraming nakita silang
+                      problema.
+                    </span>
+                  </li>
+                ))}
+              {deficitYears.length > 0 && (
+                <li className="flex flex-wrap items-center gap-2 px-5 py-3">
+                  <span className="rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700 ring-1 ring-amber-600/25">
+                    Mas malaki ang gastos kaysa kita
                   </span>
-                  <span className="text-slate-600">
-                    COA opinion moved from <strong className="text-navy">{t.from}</strong> to{" "}
-                    <strong className="text-navy">{t.to}</strong> in CY {t.fy}.
+                  <span className="tnum text-slate-600">
+                    Sa CY {deficitYears.map((t) => t.fy).join(", ")}, mas malaki ang ginastos ng
+                    opisina kaysa pumasok na pera — parang nag-overbudget. Hindi ito awtomatikong
+                    mali (minsan sadyang malaki ang proyekto), pero ito ang sinasabi ng numero.
+                  </span>
+                </li>
+              )}
+              {topSwings.map((s) => (
+                <li
+                  key={`${s.metric}-${s.toYear}`}
+                  className="flex flex-wrap items-center gap-2 px-5 py-3"
+                >
+                  <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600">
+                    Malaking paggalaw ng numero
+                  </span>
+                  <span className="tnum text-slate-600">
+                    {s.metric === "Assets"
+                      ? "Ari-arian (assets)"
+                      : s.metric === "Liabilities"
+                        ? "Utang (liabilities)"
+                        : "Equity (yaman ng LGU ayon sa libro)"}{" "}
+                    ay nagbago ng <strong className="text-navy">{fmtPct(s.pct)}</strong> mula CY{" "}
+                    {s.fromYear} ({fmtPhpShort(s.from)}) hanggang CY {s.toYear} ({fmtPhpShort(s.to)}
+                    ). Malaki ito kumpara sa ibang taon — silipin sa statements at findings sa ibaba
+                    kung bakit gumalaw nang ganito kalaki.
                   </span>
                 </li>
               ))}
-            {deficitYears.length > 0 && (
-              <li className="flex flex-wrap items-center gap-2 px-5 py-3">
-                <span className="rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700 ring-1 ring-amber-600/25">
-                  Deficit years
-                </span>
-                <span className="tnum text-slate-600">
-                  Statements show a deficit (expenses &gt; revenue) in CY{" "}
-                  {deficitYears.map((t) => t.fy).join(", ")}.
-                </span>
-              </li>
-            )}
-            {topSwings.map((s) => (
-              <li
-                key={`${s.metric}-${s.toYear}`}
-                className="flex flex-wrap items-center gap-2 px-5 py-3"
-              >
-                <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600">
-                  Large YoY change
-                </span>
-                <span className="tnum text-slate-600">
-                  {s.metric} changed <strong className="text-navy">{fmtPct(s.pct)}</strong> from CY{" "}
-                  {s.fromYear} ({fmtPhpShort(s.from)}) to CY {s.toYear} ({fmtPhpShort(s.to)}).
-                </span>
-              </li>
-            ))}
-            {recurrences.map((g) => (
-              <li key={`rec-${g.category}`} className="flex flex-wrap items-center gap-2 px-5 py-3">
-                <span className="rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700 ring-1 ring-amber-600/25">
-                  Recurring category
-                </span>
-                <span className="text-slate-600">
-                  “{g.category}” findings appear in CY {g.years.join(", ")}
-                  {g.totalAmount != null ? (
-                    <>
-                      {" "}
-                      · combined stated amounts{" "}
-                      <span className="tnum font-bold text-navy">{fmtPhp(g.totalAmount)}</span>
-                    </>
-                  ) : null}{" "}
-                  <span className="text-slate-400">(category-level match, unverified)</span>.
-                </span>
-              </li>
-            ))}
-            {largest && (
-              <li className="flex flex-wrap items-center gap-2 px-5 py-3">
-                <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600">
-                  Largest stated amount
-                </span>
-                <span className="tnum text-slate-600">
-                  {fmtPhp(largest.amount)} — CY {largest.fy} · {largest.category}
-                  {largest.page
-                    ? ` · ${largest.sourceFile ?? "COA volume"} p. ${largest.page}`
-                    : ""}
-                  .
-                </span>
-              </li>
-            )}
-          </ul>
+              {recurrences.map((g) => (
+                <li
+                  key={`rec-${g.category}`}
+                  className="flex flex-wrap items-center gap-2 px-5 py-3"
+                >
+                  <span className="rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700 ring-1 ring-amber-600/25">
+                    Paulit-ulit na isyu
+                  </span>
+                  <span className="text-slate-600">
+                    Ang isyung “{g.category}” ay lumabas ulit-ulit sa CY {g.years.join(", ")}
+                    {g.totalAmount != null ? (
+                      <>
+                        {" "}
+                        · pinagsama-samang halaga{" "}
+                        <span className="tnum font-bold text-navy">{fmtPhp(g.totalAmount)}</span>
+                      </>
+                    ) : null}
+                    . Sa madaling salita, hindi ito bagong problema — ilang taon na itong nakikita
+                    ni COA.{" "}
+                    <span className="text-slate-400">
+                      (Pagtutugma lang ito ayon sa kategorya, kaya hindi pa tiyak na iisa ang
+                      sanhi.)
+                    </span>
+                  </span>
+                </li>
+              ))}
+              {largest && (
+                <li className="flex flex-wrap items-center gap-2 px-5 py-3">
+                  <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600">
+                    Pinakamalaking halaga sa isang finding
+                  </span>
+                  <span className="tnum text-slate-600">
+                    {fmtPhp(largest.amount)} ang pinakamalaking halagang binanggit ni COA sa isang
+                    finding (CY {largest.fy} · {largest.category}
+                    {largest.page
+                      ? ` · ${largest.sourceFile ?? "COA volume"} p. ${largest.page}`
+                      : ""}
+                    ). Ito ang halagang apektado ng pinakamalaking isyu ayon sa report.
+                  </span>
+                </li>
+              )}
+            </ul>
+          </>
         )}
-        <div className="border-t border-slate-100 px-5 py-3 text-xs text-slate-400">
-          Signals above are arithmetic descriptions of published figures (changes, downgrades,
-          recurrences). They are prompts to read the COA findings below — not findings of
-          wrongdoing. Allegations require the original COA volume and, ultimately, COA’s own
-          determinations.
+        <div className="border-t border-slate-100 px-5 py-3 text-xs leading-relaxed text-slate-400">
+          Paalala: ang mga ito ay simpleng pagbasa lang ng numero ni COA (pagbabago, pagbaba ng
+          hatol, pag-ulit ng isyu). Hindi ito bintang ng Na-Audit laban sa opisina. Para sa opisyal
+          na hatol, basahin ang findings sa ibaba at ang orihinal na report ni COA.
         </div>
       </Card>
 
