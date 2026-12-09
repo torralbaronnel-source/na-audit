@@ -408,21 +408,21 @@ export interface LaymanFinding {
 export function laymanFindingLines(f: LaymanFinding, fmtAmount: (n: number) => string): string[] {
   const cat = categoryPlain(f.category);
   const lines: string[] = [
-    `Ano ang sabi ni COA? Noong CY ${f.fy}, may nakita silang isyu sa ${cat.label.toLowerCase()} ng ${f.agencyName}.`,
-    `Ano ito sa madaling salita? ${cat.ano}`,
-    `Bakit ito mahalaga? ${cat.bakit}`,
+    `Noong CY ${f.fy}, may nakita si COA na isang isyu sa ${cat.label.toLowerCase()} ng ${f.agencyName}.`,
+    cat.ano,
+    cat.bakit,
   ];
   if (f.amount != null) {
     lines.push(
-      `Magkano ang involved? Ayon kay COA, ${fmtAmount(f.amount)} ang halagang apektado ng isyung ito${f.page ? ` (p. ${f.page}${f.sourceFile ? `, ${f.sourceFile}` : ""})` : ""}. Hindi ibig sabihin nito na may ninakaw — ito lang ang halagang binanggit ni COA na may problema ayon sa kanilang report.`,
+      `Ayon kay COA, ${fmtAmount(f.amount)} ang halagang apektado ng isyung ito${f.page ? ` (p. ${f.page}${f.sourceFile ? `, ${f.sourceFile}` : ""})` : ""}. Hindi ibig sabihin nito na may ninakaw — ito lang ang halagang binanggit ni COA na may problema ayon sa kanilang report.`,
     );
   } else {
     lines.push(
-      `Magkano ang involved? Walang tiyak na halaga na binanggit si COA para sa isyung ito sa dataset na ito — basahin ang orihinal na report para sa detalye.`,
+      `Walang tiyak na halaga na binanggit si COA para sa isyung ito sa dataset na ito — basahin ang orihinal na report para sa detalye.`,
     );
   }
   lines.push(
-    `Ano ang susunod na hakbang? Hanapin ang rekomendasyon ni COA sa orihinal na report (hindi kasama sa API na ito), at tingnan kung sa susunod na taon ay bumalik pa rin ang parehong isyu. Doon umiikot ang tanong: "Naaksyunan na ba?"`,
+    `Hanapin ang rekomendasyon ni COA sa orihinal na report (hindi kasama sa API na ito), at tingnan kung sa susunod na taon ay bumalik pa rin ang parehong isyu. Doon umiikot ang tanong: "Naaksyunan na ba?"`,
   );
   return lines;
 }

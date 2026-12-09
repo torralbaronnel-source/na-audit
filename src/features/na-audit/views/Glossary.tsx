@@ -74,14 +74,8 @@ export default function Glossary() {
               <p className="mt-1 text-xs font-bold uppercase tracking-wide text-slate-400">
                 {c.label}
               </p>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                <span className="font-semibold text-slate-700">Ano ito? </span>
-                {c.ano}
-              </p>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-                <span className="font-semibold text-slate-700">Bakit mahalaga? </span>
-                {c.bakit}
-              </p>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">{c.ano}</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{c.bakit}</p>
             </div>
           ))}
         </div>
@@ -108,7 +102,6 @@ export default function Glossary() {
                 </dt>
                 <dd className="mt-0.5 text-sm text-slate-500">{g.short}</dd>
                 <dd className="mt-1.5 max-w-3xl text-sm leading-relaxed text-slate-600">
-                  <span className="font-bold text-brand">Sa madaling salita: </span>
                   {g.tagalog}
                 </dd>
               </div>
