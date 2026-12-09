@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import Page from "@/features/na-audit/views/OfficeReport";
 
-export const Route = createFileRoute("/agencies_/$slug/report")({
+export const Route = createFileRoute("/agencies_/$slug_/report")({
   head: ({ params }) => {
     const title = "Office Summary Report — " + params.slug + " | Na-Audit";
     const description =

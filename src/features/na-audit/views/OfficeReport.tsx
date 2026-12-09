@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { Link, useParams } from "../lib/navigation";
-import { ArrowLeft, ExternalLink, FileText, Printer } from "lucide-react";
+import { ArrowLeft, ExternalLink, FileText, Languages, Printer } from "lucide-react";
+import { categoryPlain, laymanFindingLines, opinionPlain } from "../lib/glossary";
 import { useApi } from "../hooks/useApi";
 import { getLgu } from "../services/api/betterGovApi";
 import { coaLinks } from "../services/api/coaApi";
@@ -124,6 +125,45 @@ export default function OfficeReport() {
     recurrences.length > 0 ||
     topSwings.length > 0;
 
+  // --- Layman's summary lines (plain Taglish, template-based on published data) ---
+  const latestOpinionStr =
+    rs?.audit_opinion?.opinion ?? opinionsAsc[opinionsAsc.length - 1]?.opinion;
+  const opPlain = opinionPlain(latestOpinionStr);
+  const categoryCounts = new Map<string, number>();
+  for (const f of findings)
+    categoryCounts.set(f.category, (categoryCounts.get(f.category) ?? 0) + 1);
+  const topCategory = [...categoryCounts.entries()].sort((a, b) => b[1] - a[1])[0];
+  const laymanSummary: string[] = [
+    `Pinakabagong hatol ni COA (${latestOpinionStr ? `CY ${rs?.fiscal_year ?? ""}` : ""}): ${opPlain.ibigSabihin}`,
+    findings.length
+      ? `Sa CY 2017–2025, may ${fmtNum(findings.length)} na itemised findings si COA para sa opisina — ibig sabihin, ${fmtNum(findings.length)} na isyu ang nakita at isinulat nila sa report. Kung pagsasama-samahin ang mga halagang tahasang binanggit ni COA, aabot ito sa ${fmtPhp(totalStated)}. Ulitin ko: hindi ito listahan ng "ninakaw na pera" — ito ang mga halagang apektado ng mga isyung nakita ni COA ayon sa kanilang report.`
+      : `Sa CY 2017–2025, walang itemised findings na kasama sa dataset na ito para sa opisina. Hindi ibig sabihin nito na malinis ang audit — ibig sabihin lang, walang detalyadong findings na nailabas sa API na ito; tingnan ang orihinal na COA report.`,
+  ];
+  if (topCategory) {
+    const cat = categoryPlain(topCategory[0]);
+    laymanSummary.push(
+      `Pinakamaraming isyu ay tungkol sa ${cat.label.toLowerCase()} (${fmtNum(topCategory[1])} findings). ${cat.ano} ${cat.bakit}`,
+    );
+  }
+  if (deficitYears.length > 0) {
+    laymanSummary.push(
+      `May taon ding mas malaki ang ginastos kaysa pumasok (deficit) ayon sa statements: CY ${deficitYears.map((t) => t.fy).join(", ")}. Sa madaling salita, sa mga taong iyon, mas marami ang lumabas na pera kaysa pumasok.`,
+    );
+  }
+  if (recurrences.length > 0) {
+    laymanSummary.push(
+      `May ilang isyu na paulit-ulit lumabas sa magkakaibang taon (hal. ${recurrences
+        .slice(0, 2)
+        .map((g) => `${g.category} noong CY ${g.years.join(", ")}`)
+        .join(
+          "; ",
+        )}). Pag paulit-ulit ang parehong isyu, senyales ito na hindi pa tuluyang naaayos ayon sa dokumento — ito mismo ang tinututukan ng tanong na "Naaksyunan na ba?"`,
+    );
+  }
+  laymanSummary.push(
+    `Paano basahin ang report na ito? (1) Tingnan ang hatol ni COA (opinion) — dito nagsisimula ang kwento. (2) Basahin ang findings sa ibaba sa orihinal na salita ni COA. (3) Gamitin ang "Paliwanag" sa bawat finding kung may hindi malinaw na termino, o ang buong Glossary. Ang orihinal na COA report pa rin ang pinaka-authoritative.`,
+  );
+
   return (
     <div className="fade-up">
       <nav className="mb-4 text-xs text-slate-400 print:hidden" aria-label="Breadcrumb">
@@ -217,6 +257,31 @@ export default function OfficeReport() {
             </div>
           ))}
         </dl>
+        {(rs?.statement_of_financial_position?.assets_yoy_pct != null || rs?.equation_checks) && (
+          <p className="tnum mt-3 text-xs leading-relaxed text-slate-400">
+            {rs?.statement_of_financial_position?.assets_yoy_pct != null && (
+              <>
+                Year-on-year (inspected year): assets{" "}
+                {fmtPct(rs?.statement_of_financial_position?.assets_yoy_pct)}, revenue{" "}
+                {fmtPct(rs?.statement_of_financial_performance?.revenue_yoy_pct)}, surplus{" "}
+                {fmtPct(
+                  rs?.statement_of_financial_performance?.surplus_deficit_php != null
+                    ? rs?.statement_of_financial_performance?.surplus_yoy_pct
+                    : null,
+                )}
+                {". "}
+              </>
+            )}
+            {rs?.equation_checks && (
+              <>
+                Statement equation checks as published: equity difference{" "}
+                {fmtPhp(rs.equation_checks["equity_check_diff_php"])}, surplus difference{" "}
+                {fmtPhp(rs.equation_checks["surplus_check_diff_php"])}, cash difference{" "}
+                {fmtPhp(rs.equation_checks["cash_check_diff_php"])} (0 / ₱0.00 = balanced).
+              </>
+            )}
+          </p>
+        )}
         <p className="mt-4 text-xs leading-relaxed text-slate-400">
           Basis: figures from COA Annual Financial Reports as normalised by BetterGov.ph
           {env.meta.source_file
@@ -227,6 +292,27 @@ export default function OfficeReport() {
           determinations belong to COA.
         </p>
       </div>
+
+      {/* Layman's summary */}
+      <Card className="mb-5">
+        <CardHeader
+          title="Buod para sa lahat — Paliwanag sa madaling salita"
+          sub="Layman's summary in Taglish · Para sa students at researchers · Ang detalye at orihinal na text ni COA ay nasa ibaba"
+          right={<Languages className="h-4 w-4 text-brand print:hidden" />}
+        />
+        <div className="space-y-3 px-5 py-4 text-sm leading-relaxed text-slate-600">
+          {laymanSummary.map((line, i) => (
+            <p key={i}>{line}</p>
+          ))}
+          <p className="text-xs text-slate-400">
+            Hindi kabisado ang isang termino? Buksan ang{" "}
+            <Link to="/glossary" className="font-bold text-brand hover:underline print:hidden">
+              Glossary — Audit Terms Paliwanag
+            </Link>
+            <span className="print:inline"> (Audit Terms — Paliwanag)</span>.
+          </p>
+        </div>
+      </Card>
 
       {/* Documented signals */}
       <Card className="mb-5">
@@ -474,6 +560,11 @@ export default function OfficeReport() {
                   )}
                 </div>
                 <p className="mt-2 text-sm leading-relaxed text-slate-700">{f.text}</p>
+                <p className="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-[13px] leading-relaxed text-slate-600">
+                  <span className="font-bold text-navy">Paliwanag: </span>
+                  {laymanFindingLines(f, fmtPhp)[1]}{" "}
+                  {f.amount != null ? laymanFindingLines(f, fmtPhp)[3] : ""}
+                </p>
                 <p className="mt-1.5 text-xs text-slate-400">
                   {f.sourceFile ?? "COA volume"}
                   {f.page ? ` · p. ${f.page}` : ""} · Ref {f.id} ·{" "}

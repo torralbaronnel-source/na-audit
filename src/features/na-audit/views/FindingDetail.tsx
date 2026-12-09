@@ -1,5 +1,6 @@
 import { Link, useParams } from "../lib/navigation";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Languages } from "lucide-react";
+import { findTermsInText, laymanFindingLines } from "../lib/glossary";
 import { useApi } from "../hooks/useApi";
 import { getLgu } from "../services/api/betterGovApi";
 import { coaLinks } from "../services/api/coaApi";
@@ -48,6 +49,35 @@ export default function FindingDetail() {
   }
 
   const related = findings.filter((f) => f.category === finding.category && f.fy !== finding.fy);
+  const laymanLines = laymanFindingLines(finding, fmtPhp);
+  const termsFound = findTermsInText(finding.text);
+
+  function HighlightedText({ text }: { text: string }) {
+    if (!termsFound.length) return <>{text}</>;
+    const pattern = new RegExp(
+      `(${termsFound.map((t) => t.term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`,
+      "gi",
+    );
+    const parts = text.split(pattern);
+    return (
+      <>
+        {parts.map((part, i) => {
+          const term = termsFound.find((t) => t.term.toLowerCase() === part.toLowerCase());
+          return term ? (
+            <span
+              key={i}
+              title={`${term.short} — ${term.tagalog}`}
+              className="cursor-help font-semibold text-navy underline decoration-brand decoration-dotted underline-offset-4"
+            >
+              {part}
+            </span>
+          ) : (
+            <span key={i}>{part}</span>
+          );
+        })}
+      </>
+    );
+  }
 
   return (
     <div className="fade-up">
@@ -89,7 +119,15 @@ export default function FindingDetail() {
             title="COA observation (original text)"
             sub="As published in the COA opinion section, via BetterGov"
           />
-          <p className="px-5 py-5 text-[15px] leading-relaxed text-slate-700">{finding.text}</p>
+          <p className="px-5 py-5 text-[15px] leading-relaxed text-slate-700">
+            <HighlightedText text={finding.text} />
+          </p>
+          {termsFound.length > 0 && (
+            <p className="px-5 pb-1 text-xs text-slate-400">
+              May guhit sa ilalim ang mga technical term — i-hover para makita ang paliwanag, o
+              basahin ang listahan sa kanan.
+            </p>
+          )}
           <div className="space-y-1.5 border-t border-slate-100 px-5 py-4">
             <SourceReference
               label={finding.sourceFile ?? "COA Annual Financial Report volume"}
@@ -107,6 +145,41 @@ export default function FindingDetail() {
         </Card>
 
         <div className="space-y-5">
+          <Card>
+            <CardHeader
+              title="Paliwanag — sa madaling salita"
+              sub="Taglish summary para sa students/researchers · hindi kapalit ng orihinal na text ni COA"
+              right={<Languages className="h-4 w-4 text-brand" />}
+            />
+            <div className="space-y-2.5 px-5 py-4 text-sm leading-relaxed text-slate-600">
+              {laymanLines.map((line, i) => (
+                <p key={i}>{line}</p>
+              ))}
+              {termsFound.length > 0 && (
+                <div className="border-t border-slate-100 pt-3">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    Mga termino sa text na ito
+                  </p>
+                  <ul className="mt-2 space-y-1.5">
+                    {termsFound.slice(0, 8).map((t) => (
+                      <li key={t.term} className="text-[13px]">
+                        <span className="font-bold capitalize text-navy">{t.term}</span>
+                        <span className="text-slate-400"> — </span>
+                        {t.tagalog}
+                      </li>
+                    ))}
+                  </ul>
+                  <Link
+                    to="/glossary"
+                    className="mt-2 inline-block text-xs font-bold text-brand hover:underline"
+                  >
+                    Buong glossary →
+                  </Link>
+                </div>
+              )}
+            </div>
+          </Card>
+
           <Card>
             <CardHeader title="Recommendation status" sub="Two independent axes — never merged" />
             <div className="space-y-3 px-5 py-4 text-sm">

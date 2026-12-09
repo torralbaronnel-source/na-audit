@@ -10,6 +10,7 @@ import {
   GitBranch,
   Github,
   Info,
+  Languages,
   LayoutDashboard,
   ListChecks,
   Map as MapIcon,

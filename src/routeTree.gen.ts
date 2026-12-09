@@ -15,6 +15,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AgenciesRouteImport } from './routes/agencies'
 import { Route as FinancialStatementsRouteImport } from './routes/financial-statements'
 import { Route as FindingsRouteImport } from './routes/findings'
+import { Route as GlossaryRouteImport } from './routes/glossary'
 import { Route as OpinionsRouteImport } from './routes/opinions'
 import { Route as PdfReaderRouteImport } from './routes/pdf-reader'
 import { Route as RecommendationsRouteImport } from './routes/recommendations'
@@ -26,7 +27,7 @@ import { Route as AgenciesSlugRouteImport } from './routes/agencies_.$slug'
 import { Route as FindingsIdRouteImport } from './routes/findings_.$id'
 import { Route as RegionsCodeRouteImport } from './routes/regions_.$code'
 import { Route as ReportsYearRouteImport } from './routes/reports_.$year'
-import { Route as AgenciesSlugReportRouteImport } from './routes/agencies_.$slug.report'
+import { Route as AgenciesSlugReportRouteImport } from './routes/agencies_.$slug_.report'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -56,6 +57,11 @@ const FinancialStatementsRoute = FinancialStatementsRouteImport.update({
 const FindingsRoute = FindingsRouteImport.update({
   id: '/findings',
   path: '/findings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GlossaryRoute = GlossaryRouteImport.update({
+  id: '/glossary',
+  path: '/glossary',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OpinionsRoute = OpinionsRouteImport.update({
@@ -114,9 +120,9 @@ const ReportsYearRoute = ReportsYearRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const AgenciesSlugReportRoute = AgenciesSlugReportRouteImport.update({
-  id: '/report',
-  path: '/report',
-  getParentRoute: () => AgenciesSlugRoute,
+  id: '/agencies_/$slug_/report',
+  path: '/agencies/$slug/report',
+  getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -126,6 +132,7 @@ export interface FileRoutesByFullPath {
   '/agencies': typeof AgenciesRoute
   '/financial-statements': typeof FinancialStatementsRoute
   '/findings': typeof FindingsRoute
+  '/glossary': typeof GlossaryRoute
   '/opinions': typeof OpinionsRoute
   '/pdf-reader': typeof PdfReaderRoute
   '/recommendations': typeof RecommendationsRoute
@@ -133,7 +140,7 @@ export interface FileRoutesByFullPath {
   '/reports': typeof ReportsRoute
   '/sources': typeof SourcesRoute
   '/timeline': typeof TimelineRoute
-  '/agencies/$slug': typeof AgenciesSlugRouteWithChildren
+  '/agencies/$slug': typeof AgenciesSlugRoute
   '/findings/$id': typeof FindingsIdRoute
   '/regions/$code': typeof RegionsCodeRoute
   '/reports/$year': typeof ReportsYearRoute
@@ -146,6 +153,7 @@ export interface FileRoutesByTo {
   '/agencies': typeof AgenciesRoute
   '/financial-statements': typeof FinancialStatementsRoute
   '/findings': typeof FindingsRoute
+  '/glossary': typeof GlossaryRoute
   '/opinions': typeof OpinionsRoute
   '/pdf-reader': typeof PdfReaderRoute
   '/recommendations': typeof RecommendationsRoute
@@ -153,7 +161,7 @@ export interface FileRoutesByTo {
   '/reports': typeof ReportsRoute
   '/sources': typeof SourcesRoute
   '/timeline': typeof TimelineRoute
-  '/agencies/$slug': typeof AgenciesSlugRouteWithChildren
+  '/agencies/$slug': typeof AgenciesSlugRoute
   '/findings/$id': typeof FindingsIdRoute
   '/regions/$code': typeof RegionsCodeRoute
   '/reports/$year': typeof ReportsYearRoute
@@ -167,6 +175,7 @@ export interface FileRoutesById {
   '/agencies': typeof AgenciesRoute
   '/financial-statements': typeof FinancialStatementsRoute
   '/findings': typeof FindingsRoute
+  '/glossary': typeof GlossaryRoute
   '/opinions': typeof OpinionsRoute
   '/pdf-reader': typeof PdfReaderRoute
   '/recommendations': typeof RecommendationsRoute
@@ -174,11 +183,11 @@ export interface FileRoutesById {
   '/reports': typeof ReportsRoute
   '/sources': typeof SourcesRoute
   '/timeline': typeof TimelineRoute
-  '/agencies_/$slug': typeof AgenciesSlugRouteWithChildren
+  '/agencies_/$slug': typeof AgenciesSlugRoute
   '/findings_/$id': typeof FindingsIdRoute
   '/regions_/$code': typeof RegionsCodeRoute
   '/reports_/$year': typeof ReportsYearRoute
-  '/agencies_/$slug/report': typeof AgenciesSlugReportRoute
+  '/agencies_/$slug_/report': typeof AgenciesSlugReportRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -189,6 +198,7 @@ export interface FileRouteTypes {
     | '/agencies'
     | '/financial-statements'
     | '/findings'
+    | '/glossary'
     | '/opinions'
     | '/pdf-reader'
     | '/recommendations'
@@ -209,6 +219,7 @@ export interface FileRouteTypes {
     | '/agencies'
     | '/financial-statements'
     | '/findings'
+    | '/glossary'
     | '/opinions'
     | '/pdf-reader'
     | '/recommendations'
@@ -229,6 +240,7 @@ export interface FileRouteTypes {
     | '/agencies'
     | '/financial-statements'
     | '/findings'
+    | '/glossary'
     | '/opinions'
     | '/pdf-reader'
     | '/recommendations'
@@ -240,7 +252,7 @@ export interface FileRouteTypes {
     | '/findings_/$id'
     | '/regions_/$code'
     | '/reports_/$year'
-    | '/agencies_/$slug/report'
+    | '/agencies_/$slug_/report'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -250,6 +262,7 @@ export interface RootRouteChildren {
   AgenciesRoute: typeof AgenciesRoute
   FinancialStatementsRoute: typeof FinancialStatementsRoute
   FindingsRoute: typeof FindingsRoute
+  GlossaryRoute: typeof GlossaryRoute
   OpinionsRoute: typeof OpinionsRoute
   PdfReaderRoute: typeof PdfReaderRoute
   RecommendationsRoute: typeof RecommendationsRoute
@@ -257,10 +270,11 @@ export interface RootRouteChildren {
   ReportsRoute: typeof ReportsRoute
   SourcesRoute: typeof SourcesRoute
   TimelineRoute: typeof TimelineRoute
-  AgenciesSlugRoute: typeof AgenciesSlugRouteWithChildren
+  AgenciesSlugRoute: typeof AgenciesSlugRoute
   FindingsIdRoute: typeof FindingsIdRoute
   RegionsCodeRoute: typeof RegionsCodeRoute
   ReportsYearRoute: typeof ReportsYearRoute
+  AgenciesSlugReportRoute: typeof AgenciesSlugReportRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -305,6 +319,13 @@ declare module '@tanstack/react-router' {
       path: '/findings'
       fullPath: '/findings'
       preLoaderRoute: typeof FindingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/glossary': {
+      id: '/glossary'
+      path: '/glossary'
+      fullPath: '/glossary'
+      preLoaderRoute: typeof GlossaryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/opinions': {
@@ -384,27 +405,15 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReportsYearRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/agencies_/$slug/report': {
-      id: '/agencies_/$slug/report'
-      path: '/report'
+    '/agencies_/$slug_/report': {
+      id: '/agencies_/$slug_/report'
+      path: '/agencies/$slug/report'
       fullPath: '/agencies/$slug/report'
       preLoaderRoute: typeof AgenciesSlugReportRouteImport
-      parentRoute: typeof AgenciesSlugRoute
+      parentRoute: typeof rootRouteImport
     }
   }
 }
-
-interface AgenciesSlugRouteChildren {
-  AgenciesSlugReportRoute: typeof AgenciesSlugReportRoute
-}
-
-const AgenciesSlugRouteChildren: AgenciesSlugRouteChildren = {
-  AgenciesSlugReportRoute: AgenciesSlugReportRoute,
-}
-
-const AgenciesSlugRouteWithChildren = AgenciesSlugRoute._addFileChildren(
-  AgenciesSlugRouteChildren,
-)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -413,6 +422,7 @@ const rootRouteChildren: RootRouteChildren = {
   AgenciesRoute: AgenciesRoute,
   FinancialStatementsRoute: FinancialStatementsRoute,
   FindingsRoute: FindingsRoute,
+  GlossaryRoute: GlossaryRoute,
   OpinionsRoute: OpinionsRoute,
   PdfReaderRoute: PdfReaderRoute,
   RecommendationsRoute: RecommendationsRoute,
@@ -420,10 +430,11 @@ const rootRouteChildren: RootRouteChildren = {
   ReportsRoute: ReportsRoute,
   SourcesRoute: SourcesRoute,
   TimelineRoute: TimelineRoute,
-  AgenciesSlugRoute: AgenciesSlugRouteWithChildren,
+  AgenciesSlugRoute: AgenciesSlugRoute,
   FindingsIdRoute: FindingsIdRoute,
   RegionsCodeRoute: RegionsCodeRoute,
   ReportsYearRoute: ReportsYearRoute,
+  AgenciesSlugReportRoute: AgenciesSlugReportRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
