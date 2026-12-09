@@ -1,0 +1,362 @@
+import { useMemo } from 'react';
+import { Link, useParams } from '../lib/navigation';
+import { ArrowLeft, ExternalLink, FileText, Printer } from 'lucide-react';
+import { useApi } from '../hooks/useApi';
+import { getLgu } from '../services/api/betterGovApi';
+import { coaLinks } from '../services/api/coaApi';
+import { agencyDisplayName, findRecurrences, flattenFindings } from '../services/adapters/auditAdapter';
+import { Card, CardHeader, EmptyState, ErrorState, LoadingSkeleton, OpinionBadge, SourceReference, tdCls, tdNumCls, thCls, thNumCls } from '../components/ui';
+import { cn } from '../lib/cn';
+import { fmtNum, fmtPct, fmtPhp, fmtPhpShort, titleCaseType } from '../lib/format';
+
+/**
+ * Office Summary Report — a printable, evidence-presentation summary of one
+ * office/LGU from live COA data (via BetterGov). Descriptive documented signals
+ * only: Na-Audit does not determine compliance or declare anomalies; COA does.
+ */
+
+const OPINION_RANK: Record<string, number> = {
+  Unmodified: 0,
+  Qualified: 1,
+  Adverse: 2,
+  Disclaimer: 2,
+  'Not Audited': 3,
+};
+
+export default function OfficeReport() {
+  const { slug = '' } = useParams();
+  const state = useApi((s) => getLgu(slug, undefined, s), [slug]);
+  const env = state.data;
+  const d = env?.data;
+
+  const findings = useMemo(() => (env ? flattenFindings(env) : []), [env]);
+  const recurrences = useMemo(() => findRecurrences(findings), [findings]);
+
+  if (state.loading) return <LoadingSkeleton rows={8} />;
+  if (state.error || !env || !d) return <ErrorState message={state.error ?? 'Office dossier not found.'} onRetry={state.reload} />;
+
+  const p = d.profile;
+  const rs = d.reconstructed_statement;
+  const name = agencyDisplayName(p);
+  const generated = new Date().toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' });
+
+  // --- Documented signals (descriptive facts computed from published data) ---
+  const opinionsAsc = [...(d.audit_opinions ?? [])].sort((a, b) => a.fy - b.fy);
+  const transitions: { fy: number; from: string; to: string; downgrade: boolean }[] = [];
+  for (let i = 1; i < opinionsAsc.length; i++) {
+    const prev = opinionsAsc[i - 1];
+    const cur = opinionsAsc[i];
+    if (prev && cur && prev.opinion !== cur.opinion) {
+      transitions.push({
+        fy: cur.fy,
+        from: prev.opinion,
+        to: cur.opinion,
+        downgrade: (OPINION_RANK[cur.opinion] ?? 0) > (OPINION_RANK[prev.opinion] ?? 0),
+      });
+    }
+  }
+
+  const timelineAsc = [...(d.timeline_financials ?? [])].sort((a, b) => a.fy - b.fy);
+  const deficitYears = timelineAsc.filter((t) => (t.surplus ?? 0) < 0);
+
+  type Swing = { metric: string; fromYear: number; toYear: number; pct: number; from: number; to: number };
+  const swings: Swing[] = [];
+  const metrics: { key: 'assets' | 'liabilities' | 'equity'; label: string }[] = [
+    { key: 'assets', label: 'Assets' },
+    { key: 'liabilities', label: 'Liabilities' },
+    { key: 'equity', label: 'Equity' },
+  ];
+  for (const m of metrics) {
+    for (let i = 1; i < timelineAsc.length; i++) {
+      const prev = timelineAsc[i - 1][m.key];
+      const cur = timelineAsc[i][m.key];
+      if (prev == null || cur == null || prev === 0) continue;
+      swings.push({
+        metric: m.label,
+        fromYear: timelineAsc[i - 1].fy,
+        toYear: timelineAsc[i].fy,
+        pct: ((cur - prev) / Math.abs(prev)) * 100,
+        from: prev,
+        to: cur,
+      });
+    }
+  }
+  const topSwings = swings.sort((a, b) => Math.abs(b.pct) - Math.abs(a.pct)).slice(0, 5);
+
+  const statedAmounts = findings.filter((f) => f.amount != null);
+  const totalStated = statedAmounts.reduce((s, f) => s + (f.amount ?? 0), 0);
+  const largest = [...statedAmounts].sort((a, b) => (b.amount ?? 0) - (a.amount ?? 0))[0];
+
+  const findingsByYear = [...findings].sort((a, b) => b.fy - a.fy);
+  const hasSignals =
+    transitions.some((t) => t.downgrade) || deficitYears.length > 0 || recurrences.length > 0 || topSwings.length > 0;
+
+  return (
+    <div className="fade-up">
+      <nav className="mb-4 text-xs text-slate-400 print:hidden" aria-label="Breadcrumb">
+        <Link to="/agencies" className="hover:text-brand">Agencies &amp; LGUs</Link>
+        <span className="mx-1.5">/</span>
+        <Link to={`/agencies/${slug}`} className="hover:text-brand">{name}</Link>
+        <span className="mx-1.5">/</span>
+        <span className="font-semibold text-slate-600">Office Summary Report</span>
+      </nav>
+
+      <div className="mb-5 flex flex-wrap items-start justify-between gap-4 print:hidden">
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-brand">Office Summary Report</p>
+          <h1 className="mt-1 font-display text-2xl font-extrabold text-navy sm:text-3xl">{name}</h1>
+          <p className="mt-1 text-sm text-slate-500">
+            Generated {generated} · Live COA data via BetterGov.ph · Evidence presentation — see basis note below
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <Link
+            to={`/agencies/${slug}`}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-navy"
+          >
+            <ArrowLeft className="h-4 w-4" /> Full profile
+          </Link>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-4 py-2 text-sm font-semibold text-white"
+          >
+            <Printer className="h-4 w-4" /> Print / Save as PDF
+          </button>
+        </div>
+      </div>
+
+      {/* Report header block (prints cleanly) */}
+      <div className="mb-5 rounded-xl border-2 border-navy bg-white p-5 print:shadow-none sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-brand">Na-Audit · Office Summary Report</p>
+            <h2 className="font-display mt-1 text-2xl font-extrabold text-navy">{name}</h2>
+            <p className="mt-1 text-sm text-slate-500">
+              {titleCaseType(p.type)} · {p.region} · {p.islandGroup ?? ''}
+              {p.incomeClass ? ` · ${p.incomeClass} income class` : ''}
+              {p.cityClass ? ` · ${p.cityClass}` : ''}
+            </p>
+            <p className="mt-1 text-sm text-slate-500">
+              PSGC {p.psgc ?? 'n/a'}
+              {p.pop2024 ? ` · Population reference (2024): ${fmtNum(p.pop2024)}` : ''}
+            </p>
+          </div>
+          <div className="text-right">
+            {rs?.audit_opinion && <OpinionBadge opinion={rs.audit_opinion.opinion} />}
+            <p className="mt-1.5 text-xs text-slate-400">
+              Latest inspected year: CY {rs?.fiscal_year ?? env.meta.inspected_year ?? '—'}
+              {rs?.accounting_standard ? ` · ${rs.accounting_standard}` : ''}
+            </p>
+            <p className="text-xs text-slate-400">Generated {generated}</p>
+          </div>
+        </div>
+        <dl className="tnum mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {[
+            ['Total assets', rs?.statement_of_financial_position?.assets_php],
+            ['Total liabilities', rs?.statement_of_financial_position?.liabilities_php],
+            ['Government equity', rs?.statement_of_financial_position?.equity_php],
+            ['Revenue', rs?.statement_of_financial_performance?.revenue_php],
+            ['Expenses', rs?.statement_of_financial_performance?.expenses_php],
+            ['Surplus / (deficit)', rs?.statement_of_financial_performance?.surplus_deficit_php],
+            ['Cash, ending', rs?.statement_of_cash_flows?.cash_ending_php],
+            ['Assets per capita', d.per_capita_metrics?.assets_per_capita_php],
+          ].map(([label, v]) => (
+            <div key={label as string} className="rounded-lg bg-slate-50 px-3 py-2.5">
+              <dt className="text-[10px] font-bold uppercase tracking-wide text-slate-400">{label}</dt>
+              <dd className="mt-0.5 break-all text-sm font-extrabold text-navy">{fmtPhpShort(v as number | undefined)}</dd>
+              <dd className="tnum text-[11px] text-slate-400">{fmtPhp(v as number | undefined)}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-4 text-xs leading-relaxed text-slate-400">
+          Basis: figures from COA Annual Financial Reports as normalised by BetterGov.ph
+          {env.meta.source_file ? ` (inspected volume ${env.meta.source_file}${env.meta.source_page ? `, p. ${env.meta.source_page}` : ''})` : ''}.
+          Itemised findings cover CY 2017–2025. This report republishes documented data; it does not audit the office
+          and does not determine compliance, irregularity, or anomaly — those determinations belong to COA.
+        </p>
+      </div>
+
+      {/* Documented signals */}
+      <Card className="mb-5">
+        <CardHeader title="Documented signals in the published data" sub="Descriptive facts computed from COA/BetterGov records — not Na-Audit conclusions" />
+        {!hasSignals ? (
+          <div className="p-5">
+            <EmptyState
+              title="No signals computed"
+              message="The published data returned too little history to compute descriptive signals for this office. Findings and statements below remain as documented."
+            />
+          </div>
+        ) : (
+          <ul className="divide-y divide-slate-100 text-sm">
+            {transitions
+              .filter((t) => t.downgrade)
+              .map((t) => (
+                <li key={`tr-${t.fy}`} className="flex flex-wrap items-center gap-2 px-5 py-3">
+                  <span className="rounded-md bg-red-50 px-2 py-0.5 text-[11px] font-bold text-red-700 ring-1 ring-red-600/20">Opinion downgrade</span>
+                  <span className="text-slate-600">
+                    COA opinion moved from <strong className="text-navy">{t.from}</strong> to <strong className="text-navy">{t.to}</strong> in CY {t.fy}.
+                  </span>
+                </li>
+              ))}
+            {deficitYears.length > 0 && (
+              <li className="flex flex-wrap items-center gap-2 px-5 py-3">
+                <span className="rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700 ring-1 ring-amber-600/25">Deficit years</span>
+                <span className="tnum text-slate-600">
+                  Statements show a deficit (expenses &gt; revenue) in CY {deficitYears.map((t) => t.fy).join(', ')}.
+                </span>
+              </li>
+            )}
+            {topSwings.map((s) => (
+              <li key={`${s.metric}-${s.toYear}`} className="flex flex-wrap items-center gap-2 px-5 py-3">
+                <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600">Large YoY change</span>
+                <span className="tnum text-slate-600">
+                  {s.metric} changed <strong className="text-navy">{fmtPct(s.pct)}</strong> from CY {s.fromYear} ({fmtPhpShort(s.from)}) to CY {s.toYear} ({fmtPhpShort(s.to)}).
+                </span>
+              </li>
+            ))}
+            {recurrences.map((g) => (
+              <li key={`rec-${g.category}`} className="flex flex-wrap items-center gap-2 px-5 py-3">
+                <span className="rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700 ring-1 ring-amber-600/25">Recurring category</span>
+                <span className="text-slate-600">
+                  “{g.category}” findings appear in CY {g.years.join(', ')}
+                  {g.totalAmount != null ? (
+                    <>
+                      {' '}· combined stated amounts <span className="tnum font-bold text-navy">{fmtPhp(g.totalAmount)}</span>
+                    </>
+                  ) : null}
+                  {' '}<span className="text-slate-400">(category-level match, unverified)</span>.
+                </span>
+              </li>
+            ))}
+            {largest && (
+              <li className="flex flex-wrap items-center gap-2 px-5 py-3">
+                <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600">Largest stated amount</span>
+                <span className="tnum text-slate-600">
+                  {fmtPhp(largest.amount)} — CY {largest.fy} · {largest.category}
+                  {largest.page ? ` · ${largest.sourceFile ?? 'COA volume'} p. ${largest.page}` : ''}.
+                </span>
+              </li>
+            )}
+          </ul>
+        )}
+        <div className="border-t border-slate-100 px-5 py-3 text-xs text-slate-400">
+          Signals above are arithmetic descriptions of published figures (changes, downgrades, recurrences). They are
+          prompts to read the COA findings below — not findings of wrongdoing. Allegations require the original COA
+          volume and, ultimately, COA’s own determinations.
+        </div>
+      </Card>
+
+      {/* Financial history table */}
+      <Card className="mb-5">
+        <CardHeader title="Financial history (assets · liabilities · equity)" sub="All published fiscal years · Exact pesos · Source: COA AFR via BetterGov" />
+        <div className="scroll-thin overflow-x-auto">
+          <table className="data-table w-full min-w-[920px] border-collapse text-left">
+            <thead>
+              <tr>
+                <th className={thCls}>Fiscal year</th>
+                <th className={thCls}>Standard</th>
+                <th className={thNumCls}>Assets</th>
+                <th className={thNumCls}>Liabilities</th>
+                <th className={thNumCls}>Equity</th>
+                <th className={thNumCls}>Revenue</th>
+                <th className={thNumCls}>Expenses</th>
+                <th className={thNumCls}>Surplus / (deficit)</th>
+                <th className={thCls}>Source</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {[...timelineAsc].reverse().map((t) => (
+                <tr key={t.fy} className={cn((t.surplus ?? 0) < 0 && 'bg-red-50/40')}>
+                  <td className={cn(tdCls, 'font-bold text-navy')}>CY {t.fy}</td>
+                  <td className={tdCls}>{t.std ?? '—'}</td>
+                  <td className={tdNumCls}>{fmtPhpShort(t.assets)}</td>
+                  <td className={tdNumCls}>{fmtPhpShort(t.liabilities)}</td>
+                  <td className={tdNumCls}>{fmtPhpShort(t.equity)}</td>
+                  <td className={tdNumCls}>{fmtPhpShort(t.revenue)}</td>
+                  <td className={tdNumCls}>{fmtPhpShort(t.expenses)}</td>
+                  <td className={cn(tdNumCls, (t.surplus ?? 0) < 0 && 'font-bold text-red-600')}>{fmtPhpShort(t.surplus)}</td>
+                  <td className={cn(tdCls, 'text-xs text-slate-400')}>
+                    <FileText className="mr-1 inline h-3.5 w-3.5" />
+                    {t.sourceFile ?? '—'}{t.sourcePage ? ` p.${t.sourcePage}` : ''}
+                  </td>
+                </tr>
+              ))}
+              {timelineAsc.length === 0 && (
+                <tr><td colSpan={9} className="px-5 py-8 text-center text-sm text-slate-400">No financial history published by the API for this office.</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+
+      {/* Opinion history */}
+      <Card className="mb-5">
+        <CardHeader title="COA audit opinion history" sub="Every published opinion year" />
+        <div className="flex flex-wrap gap-2 px-5 py-4">
+          {opinionsAsc.map((o) => (
+            <span key={o.fy} className="inline-flex items-center gap-2 rounded-full bg-slate-50 py-1 pl-3 pr-1.5 text-xs ring-1 ring-slate-100">
+              <span className="font-bold text-slate-600">CY {o.fy}</span>
+              <OpinionBadge opinion={o.opinion} />
+              <span className="tnum px-1 text-slate-400">{fmtNum(o.findings?.length ?? 0)} findings</span>
+            </span>
+          ))}
+          {opinionsAsc.length === 0 && <p className="text-sm text-slate-400">No opinion years published by the API for this office.</p>}
+        </div>
+      </Card>
+
+      {/* Findings */}
+      <Card className="mb-5">
+        <CardHeader
+          title={`Itemised COA findings (${findings.length})`}
+          sub={`CY 2017–2025 · COA wording, stated amounts and pages · Total stated amounts: ${findings.length ? fmtPhp(totalStated) : '—'}`}
+        />
+        {findingsByYear.length === 0 ? (
+          <div className="p-5">
+            <EmptyState
+              title="No itemised findings in the API"
+              message="This does not mean the audit was clean — it means no findings are itemised for this office in the BetterGov dataset (coverage starts CY 2017). Check the original COA volume."
+            />
+          </div>
+        ) : (
+          <ul className="divide-y divide-slate-100">
+            {findingsByYear.map((f) => (
+              <li key={f.id} className="px-5 py-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-md bg-navy px-2 py-0.5 text-[11px] font-bold text-white">CY {f.fy}</span>
+                  <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600">{f.category}</span>
+                  <OpinionBadge opinion={f.opinion} />
+                  {f.amount != null && <span className="tnum ml-auto text-sm font-bold text-navy">{fmtPhp(f.amount)}</span>}
+                </div>
+                <p className="mt-2 text-sm leading-relaxed text-slate-700">{f.text}</p>
+                <p className="mt-1.5 text-xs text-slate-400">
+                  {f.sourceFile ?? 'COA volume'}{f.page ? ` · p. ${f.page}` : ''} · Ref {f.id} ·{' '}
+                  <Link to={`/findings/${f.id}`} className="font-semibold text-brand print:hidden">Open finding</Link>
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+
+      <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-5 text-sm leading-relaxed text-amber-900">
+        <p className="font-bold">Sources &amp; limits of this report</p>
+        <p className="mt-1 text-amber-800/90">
+          Primary: Commission on Audit Annual Financial Reports (CY 2002–2025) and itemised opinion findings
+          (CY 2017–2025), normalised and served by the{' '}
+          <a className="font-bold underline" href="https://audits.bettergov.ph/docs" target="_blank" rel="noreferrer">BetterGov.ph API</a>.
+          Originals remain authoritative at the{' '}
+          <a className="font-bold underline" href={coaLinks.annualAuditReports} target="_blank" rel="noreferrer">COA Annual Audit Reports repository</a>.
+          This summary covers LGUs in the BetterGov dataset; national agencies, GOCCs, companies and persons are not
+          in this dataset and must be verified in COA publications directly.
+        </p>
+        <div className="mt-3">
+          <SourceReference label="BetterGov dossier" href={env.meta.url} meta={`office ${slug} · generated ${generated}`} />
+        </div>
+        <p className="mt-2 flex items-center gap-1 text-xs text-amber-700">
+          <ExternalLink className="h-3.5 w-3.5" /> Na-Audit is independent and not an official COA system.
+        </p>
+      </div>
+    </div>
+  );
+}

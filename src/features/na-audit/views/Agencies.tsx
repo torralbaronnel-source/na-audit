@@ -196,6 +196,11 @@ export default function Agencies() {
                           {l.name}
                           {l.province ? <span className="font-medium text-slate-400"> · {l.province}</span> : null}
                         </Link>
+                        <span className="block text-[11px]">
+                          <Link to={`/agencies/${l.slug}/report`} className="font-bold text-brand">
+                            Office report
+                          </Link>
+                        </span>
                       </td>
                       <td className={tdCls}>
                         {titleCaseType(l.type)} · <span className="font-semibold text-slate-500">{l.region}</span>

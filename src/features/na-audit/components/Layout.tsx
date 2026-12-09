@@ -115,7 +115,7 @@ export default function Layout() {
   return (
     <div className="min-h-screen bg-paper">
       {/* Top navigation (BetterGov-style): full-width content, big tap targets */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 shadow-[0_1px_0_rgba(15,23,42,0.03)] backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 shadow-[0_1px_0_rgba(15,23,42,0.03)] backdrop-blur print:hidden">
         <span className="block h-[3px] bg-gradient-to-r from-navy via-brand to-gold" aria-hidden="true" />
         <div className="mx-auto flex max-w-[1440px] items-center gap-3 px-4 py-2.5 sm:px-6">
           <Brand />
@@ -335,7 +335,7 @@ export default function Layout() {
         <Outlet />
       </main>
 
-      <footer className="border-t border-slate-200 bg-white">
+      <footer className="border-t border-slate-200 bg-white print:hidden">
         <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6">
           <div className="flex flex-wrap items-start justify-between gap-6">
             <div className="max-w-md">

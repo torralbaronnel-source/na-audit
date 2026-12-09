@@ -22,6 +22,7 @@ import { Route as TimelineRouteImport } from './routes/timeline'
 import { Route as AgenciesSlugRouteImport } from './routes/agencies_.$slug'
 import { Route as FindingsIdRouteImport } from './routes/findings_.$id'
 import { Route as ReportsYearRouteImport } from './routes/reports_.$year'
+import { Route as AgenciesSlugReportRouteImport } from './routes/agencies_.$slug.report'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -88,6 +89,11 @@ const ReportsYearRoute = ReportsYearRouteImport.update({
   path: '/reports/$year',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AgenciesSlugReportRoute = AgenciesSlugReportRouteImport.update({
+  id: '/report',
+  path: '/report',
+  getParentRoute: () => AgenciesSlugRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -100,9 +106,10 @@ export interface FileRoutesByFullPath {
   '/reports': typeof ReportsRoute
   '/sources': typeof SourcesRoute
   '/timeline': typeof TimelineRoute
-  '/agencies/$slug': typeof AgenciesSlugRoute
+  '/agencies/$slug': typeof AgenciesSlugRouteWithChildren
   '/findings/$id': typeof FindingsIdRoute
   '/reports/$year': typeof ReportsYearRoute
+  '/agencies/$slug/report': typeof AgenciesSlugReportRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -115,9 +122,10 @@ export interface FileRoutesByTo {
   '/reports': typeof ReportsRoute
   '/sources': typeof SourcesRoute
   '/timeline': typeof TimelineRoute
-  '/agencies/$slug': typeof AgenciesSlugRoute
+  '/agencies/$slug': typeof AgenciesSlugRouteWithChildren
   '/findings/$id': typeof FindingsIdRoute
   '/reports/$year': typeof ReportsYearRoute
+  '/agencies/$slug/report': typeof AgenciesSlugReportRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -131,9 +139,10 @@ export interface FileRoutesById {
   '/reports': typeof ReportsRoute
   '/sources': typeof SourcesRoute
   '/timeline': typeof TimelineRoute
-  '/agencies_/$slug': typeof AgenciesSlugRoute
+  '/agencies_/$slug': typeof AgenciesSlugRouteWithChildren
   '/findings_/$id': typeof FindingsIdRoute
   '/reports_/$year': typeof ReportsYearRoute
+  '/agencies_/$slug/report': typeof AgenciesSlugReportRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -151,6 +160,7 @@ export interface FileRouteTypes {
     | '/agencies/$slug'
     | '/findings/$id'
     | '/reports/$year'
+    | '/agencies/$slug/report'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -166,6 +176,7 @@ export interface FileRouteTypes {
     | '/agencies/$slug'
     | '/findings/$id'
     | '/reports/$year'
+    | '/agencies/$slug/report'
   id:
     | '__root__'
     | '/'
@@ -181,6 +192,7 @@ export interface FileRouteTypes {
     | '/agencies_/$slug'
     | '/findings_/$id'
     | '/reports_/$year'
+    | '/agencies_/$slug/report'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -194,7 +206,7 @@ export interface RootRouteChildren {
   ReportsRoute: typeof ReportsRoute
   SourcesRoute: typeof SourcesRoute
   TimelineRoute: typeof TimelineRoute
-  AgenciesSlugRoute: typeof AgenciesSlugRoute
+  AgenciesSlugRoute: typeof AgenciesSlugRouteWithChildren
   FindingsIdRoute: typeof FindingsIdRoute
   ReportsYearRoute: typeof ReportsYearRoute
 }
@@ -292,8 +304,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReportsYearRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/agencies_/$slug/report': {
+      id: '/agencies_/$slug/report'
+      path: '/report'
+      fullPath: '/agencies/$slug/report'
+      preLoaderRoute: typeof AgenciesSlugReportRouteImport
+      parentRoute: typeof AgenciesSlugRoute
+    }
   }
 }
+
+interface AgenciesSlugRouteChildren {
+  AgenciesSlugReportRoute: typeof AgenciesSlugReportRoute
+}
+
+const AgenciesSlugRouteChildren: AgenciesSlugRouteChildren = {
+  AgenciesSlugReportRoute: AgenciesSlugReportRoute,
+}
+
+const AgenciesSlugRouteWithChildren = AgenciesSlugRoute._addFileChildren(
+  AgenciesSlugRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -306,7 +337,7 @@ const rootRouteChildren: RootRouteChildren = {
   ReportsRoute: ReportsRoute,
   SourcesRoute: SourcesRoute,
   TimelineRoute: TimelineRoute,
-  AgenciesSlugRoute: AgenciesSlugRoute,
+  AgenciesSlugRoute: AgenciesSlugRouteWithChildren,
   FindingsIdRoute: FindingsIdRoute,
   ReportsYearRoute: ReportsYearRoute,
 }
