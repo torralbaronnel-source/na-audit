@@ -127,7 +127,7 @@ export default function Layout() {
             <ApiStatusIndicator />
             <button
               onClick={() => setOpen((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-navy lg:hidden"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-3.5 py-2.5 text-sm font-semibold text-white md:hidden"
               aria-expanded={open}
               aria-label={open ? 'Close navigation' : 'Open navigation'}
             >
@@ -139,14 +139,14 @@ export default function Layout() {
         </div>
 
         {/* Desktop / laptop horizontal nav — collated groups open as click dropdowns (no hover effects) */}
-        <nav className="hidden border-t border-slate-100 lg:block" aria-label="Primary">
+        <nav className="hidden border-t border-slate-100 md:block" aria-label="Primary">
           <div className="relative mx-auto flex max-w-[1440px] items-stretch gap-1 px-4 sm:px-6">
             {/* Overview */}
             <Link
               to="/"
               aria-current={isPathActive(location.pathname, '/') ? 'page' : undefined}
               className={cn(
-                'relative flex shrink-0 items-center gap-2 px-3.5 py-3 text-[13px] font-semibold',
+                'relative flex shrink-0 items-center gap-2 px-2.5 py-3 text-xs font-semibold lg:px-3.5 lg:text-[13px]',
                 isPathActive(location.pathname, '/') ? 'text-navy' : 'text-slate-500',
               )}
             >
@@ -167,7 +167,7 @@ export default function Layout() {
                     aria-expanded={expanded}
                     aria-haspopup="menu"
                     className={cn(
-                      'relative flex h-full cursor-pointer items-center gap-2 px-3.5 py-3 text-[13px] font-semibold',
+                      'relative flex h-full cursor-pointer items-center gap-2 px-2.5 py-3 text-xs font-semibold lg:px-3.5 lg:text-[13px]',
                       groupActive || expanded ? 'text-navy' : 'text-slate-500',
                     )}
                   >
@@ -235,7 +235,7 @@ export default function Layout() {
                   to={to}
                   aria-current={isActive ? 'page' : undefined}
                   className={cn(
-                    'relative flex shrink-0 items-center gap-2 px-3.5 py-3 text-[13px] font-semibold',
+                    'relative flex shrink-0 items-center gap-2 px-2.5 py-3 text-xs font-semibold lg:px-3.5 lg:text-[13px]',
                     isActive ? 'text-navy' : 'text-slate-500',
                   )}
                 >
@@ -250,7 +250,7 @@ export default function Layout() {
 
         {/* Mobile / tablet menu panel — same collated groups, big tap targets */}
         {open && (
-          <nav className="border-t border-slate-100 bg-white lg:hidden" aria-label="Primary mobile">
+          <nav className="border-t border-slate-100 bg-white md:hidden" aria-label="Primary mobile">
             <div className="mx-auto max-w-[1440px] px-4 py-3 sm:px-6">
               {(() => {
                 const overview = NAV_LINKS[0];
