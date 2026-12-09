@@ -1,0 +1,100 @@
+[
+  {
+    "capability": "code",
+    "source": "React + TypeScript + Vite",
+    "outcome": "migrate",
+    "status": "verified",
+    "next_action": "None"
+  },
+  {
+    "capability": "schema",
+    "source": "No database detected",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": "None"
+  },
+  {
+    "capability": "records",
+    "source": "Live BetterGov API; no local records",
+    "outcome": "preserve",
+    "status": "verified",
+    "next_action": "None"
+  },
+  {
+    "capability": "auth identities",
+    "source": "No accounts",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": "None"
+  },
+  {
+    "capability": "authorization",
+    "source": "Public frontend",
+    "outcome": "preserve",
+    "status": "verified",
+    "next_action": "None"
+  },
+  {
+    "capability": "uploaded file bytes",
+    "source": "Public SVG brand assets",
+    "outcome": "preserve",
+    "status": "verified",
+    "next_action": "None"
+  },
+  {
+    "capability": "external providers",
+    "source": "BetterGov.ph API; COA/DBM/FOI/PhilGEPS outbound links",
+    "outcome": "preserve",
+    "status": "verified",
+    "next_action": "None"
+  },
+  {
+    "capability": "public endpoints",
+    "source": "No application endpoints",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": "None"
+  },
+  {
+    "capability": "callbacks",
+    "source": "None detected",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": "None"
+  },
+  {
+    "capability": "webhooks",
+    "source": "None detected",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": "None"
+  },
+  {
+    "capability": "schedules",
+    "source": "None detected",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": "None"
+  },
+  {
+    "capability": "secrets",
+    "source": "No keys required",
+    "outcome": "not_applicable",
+    "status": "verified",
+    "next_action": "None"
+  },
+  {
+    "capability": "cutover",
+    "source": "New Lovable hosting",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Publish when requested."
+  },
+  {
+    "capability": "verification",
+    "source": "All 12 pages, live Cebu search/profile/finding, recommendation/timeline selection, comparison metric change and mobile navigation; 18 passing tests; preview build OK.",
+    "outcome": "verify",
+    "status": "verified",
+    "next_action": "None"
+  }
+]

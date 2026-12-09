@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Imported application
+- Keep Na-Audit views and browser API services under `src/features/na-audit`; thin TanStack content routes preserve the original URLs without a second router.
+- Keep the source-compatible navigation helpers backed by TanStack navigation, so dynamic links and URL filters retain their original behavior.
+- Fetch BetterGov data only from browser effects with session-memory caching; the imported frontend has no app database, accounts, or server API.

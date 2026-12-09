@@ -14,4 +14,22 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+
+  it.each([
+    ["/", "/"],
+    ["/agencies", "/agencies"],
+    ["/agencies/province-cebu", "/agencies_/$slug"],
+    ["/reports", "/reports"],
+    ["/reports/2025", "/reports_/$year"],
+    ["/findings", "/findings"],
+    ["/findings/province-cebu-2025-0", "/findings_/$id"],
+    ["/recommendations", "/recommendations"],
+    ["/timeline", "/timeline"],
+    ["/financial-statements", "/financial-statements"],
+    ["/sources", "/sources"],
+    ["/about", "/about"],
+  ])("preserves the imported page at %s", (path, id) => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    expect(router.matchRoutes(path).at(-1)?.routeId).toBe(id);
+  });
 });
