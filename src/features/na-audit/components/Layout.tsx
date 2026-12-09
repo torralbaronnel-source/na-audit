@@ -19,17 +19,35 @@ import {
 import { cn } from '../lib/cn';
 import { pingApi } from '../services/api/betterGovApi';
 
-const NAV = [
+/* Collated navigation: related modules grouped into dropdowns (no hover effects). */
+const NAV_GROUPS = [
+  {
+    label: 'Agencies & Data',
+    items: [
+      { to: '/agencies', label: 'Agencies & LGUs', icon: Building2, desc: 'Profiles, opinions & financials per LGU' },
+      { to: '/reports', label: 'Audit Reports', icon: BookOpen, desc: 'COA report library by fiscal year' },
+      { to: '/financial-statements', label: 'Financial Statements', icon: BarChart3, desc: 'Compare LGUs, CY 2002–2025' },
+    ],
+  },
+  {
+    label: 'Audit Trail',
+    items: [
+      { to: '/findings', label: 'Audit Findings', icon: SearchCheck, desc: 'COA observations in their own words' },
+      { to: '/recommendations', label: 'Recommendation Tracker', icon: ListChecks, desc: 'Naaksyunan na ba? Follow-up status' },
+      { to: '/timeline', label: 'Accountability Timeline', icon: GitBranch, desc: 'Year-by-year history per agency' },
+    ],
+  },
+];
+
+const NAV_LINKS = [
   { to: '/', label: 'Overview', icon: LayoutDashboard },
-  { to: '/agencies', label: 'Agencies & LGUs', icon: Building2 },
-  { to: '/reports', label: 'Audit Reports', icon: BookOpen },
-  { to: '/findings', label: 'Audit Findings', icon: SearchCheck },
-  { to: '/recommendations', label: 'Recommendations', icon: ListChecks },
-  { to: '/timeline', label: 'Timeline', icon: GitBranch },
-  { to: '/financial-statements', label: 'Financial Statements', icon: BarChart3 },
   { to: '/sources', label: 'Sources & Methodology', icon: FileText },
   { to: '/about', label: 'About', icon: Info },
 ];
+
+function isPathActive(pathname: string, to: string): boolean {
+  return to === '/' ? pathname === '/' : pathname === to || pathname.startsWith(`${to}/`);
+}
 
 export function ApiStatusIndicator() {
   const [ok, setOk] = useState<boolean | null>(null);
@@ -76,11 +94,22 @@ function Brand({ onNavigate }: { onNavigate?: () => void }) {
 
 export default function Layout() {
   const [open, setOpen] = useState(false);
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
   const location = useLocation();
 
   useEffect(() => {
     setOpen(false);
+    setOpenGroup(null);
   }, [location.pathname]);
+
+  useEffect(() => {
+    if (!openGroup) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenGroup(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [openGroup]);
 
   return (
     <div className="min-h-screen bg-paper">
@@ -107,19 +136,105 @@ export default function Layout() {
           </div>
         </div>
 
-        {/* Desktop / laptop horizontal nav */}
+        {/* Desktop / laptop horizontal nav — collated groups open as click dropdowns (no hover effects) */}
         <nav className="hidden border-t border-slate-100 lg:block" aria-label="Primary">
-          <div className="mx-auto flex max-w-[1440px] items-stretch gap-1 overflow-x-auto px-4 sm:px-6">
-            {NAV.map(({ to, label, icon: Icon }) => {
-              const isActive = to === '/' ? location.pathname === '/' : location.pathname === to || location.pathname.startsWith(`${to}/`);
+          <div className="relative mx-auto flex max-w-[1440px] items-stretch gap-1 px-4 sm:px-6">
+            {/* Overview */}
+            <Link
+              to="/"
+              aria-current={isPathActive(location.pathname, '/') ? 'page' : undefined}
+              className={cn(
+                'relative flex shrink-0 items-center gap-2 px-3.5 py-3 text-[13px] font-semibold',
+                isPathActive(location.pathname, '/') ? 'text-navy' : 'text-slate-500',
+              )}
+            >
+              <LayoutDashboard className={cn('h-4 w-4', isPathActive(location.pathname, '/') ? 'text-brand' : 'text-slate-400')} />
+              Overview
+              {isPathActive(location.pathname, '/') && <span className="absolute inset-x-3 bottom-0 h-[3px] rounded-t-full bg-gold" />}
+            </Link>
+
+            {/* Collated dropdown groups */}
+            {NAV_GROUPS.map((group) => {
+              const groupActive = group.items.some((i) => isPathActive(location.pathname, i.to));
+              const expanded = openGroup === group.label;
+              return (
+                <div key={group.label} className="relative shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setOpenGroup(expanded ? null : group.label)}
+                    aria-expanded={expanded}
+                    aria-haspopup="menu"
+                    className={cn(
+                      'relative flex h-full cursor-pointer items-center gap-2 px-3.5 py-3 text-[13px] font-semibold',
+                      groupActive || expanded ? 'text-navy' : 'text-slate-500',
+                    )}
+                  >
+                    {group.label}
+                    <ChevronDown className={cn('h-4 w-4 text-slate-400 transition-transform', expanded && 'rotate-180')} />
+                    {groupActive && <span className="absolute inset-x-3 bottom-0 h-[3px] rounded-t-full bg-gold" />}
+                  </button>
+
+                  {expanded && (
+                    <>
+                      <button
+                        type="button"
+                        aria-label={`Close ${group.label} menu`}
+                        className="fixed inset-0 z-10 cursor-default"
+                        onClick={() => setOpenGroup(null)}
+                      />
+                      <div
+                        role="menu"
+                        className="absolute left-0 top-full z-20 mt-0 w-[340px] rounded-b-2xl rounded-tr-2xl border border-slate-200 bg-white p-2 shadow-[0_16px_40px_rgba(15,23,42,0.14)]"
+                      >
+                        {group.items.map(({ to, label, icon: Icon, desc }) => {
+                          const active = isPathActive(location.pathname, to);
+                          return (
+                            <Link
+                              key={to}
+                              to={to}
+                              role="menuitem"
+                              aria-current={active ? 'page' : undefined}
+                              className={cn(
+                                'flex items-start gap-3 rounded-xl px-3 py-2.5',
+                                active ? 'bg-slate-50' : '',
+                              )}
+                            >
+                              <span
+                                className={cn(
+                                  'mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg',
+                                  active ? 'bg-navy text-gold' : 'bg-slate-100 text-slate-500',
+                                )}
+                              >
+                                <Icon className="h-4 w-4" />
+                              </span>
+                              <span>
+                                <span className={cn('block text-sm font-bold', active ? 'text-navy' : 'text-slate-700')}>
+                                  {label}
+                                  {active && <span className="ml-2 inline-block h-1.5 w-1.5 rounded-full bg-gold align-middle" />}
+                                </span>
+                                <span className="mt-0.5 block text-xs leading-snug text-slate-400">{desc}</span>
+                              </span>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    </>
+                  )}
+                </div>
+              );
+            })}
+
+            {/* Sources & About */}
+            {NAV_LINKS.filter((l) => l.to !== '/').map(({ to, label, icon: Icon }) => {
+              const isActive = isPathActive(location.pathname, to);
               return (
                 <Link
                   key={to}
                   to={to}
                   aria-current={isActive ? 'page' : undefined}
                   className={cn(
-                    'relative flex shrink-0 items-center gap-2 px-3.5 py-3 text-[13px] font-semibold transition-colors',
-                    isActive ? 'text-navy' : 'text-slate-500 hover:text-navy',
+                    'relative flex shrink-0 items-center gap-2 px-3.5 py-3 text-[13px] font-semibold',
+                    isActive ? 'text-navy' : 'text-slate-500',
                   )}
                 >
                   <Icon className={cn('h-4 w-4', isActive ? 'text-brand' : 'text-slate-400')} />
@@ -131,28 +246,75 @@ export default function Layout() {
           </div>
         </nav>
 
-        {/* Mobile / tablet menu panel */}
+        {/* Mobile / tablet menu panel — same collated groups, big tap targets */}
         {open && (
           <nav className="border-t border-slate-100 bg-white lg:hidden" aria-label="Primary mobile">
-            <div className="mx-auto grid max-w-[1440px] gap-1 px-4 py-3 sm:grid-cols-2 sm:px-6">
-              {NAV.map(({ to, label, icon: Icon }) => {
-                const isActive = to === '/' ? location.pathname === '/' : location.pathname === to || location.pathname.startsWith(`${to}/`);
+            <div className="mx-auto max-w-[1440px] px-4 py-3 sm:px-6">
+              {(() => {
+                const overview = NAV_LINKS[0];
+                const active = isPathActive(location.pathname, overview.to);
                 return (
                   <Link
-                    key={to}
-                    to={to}
-                    aria-current={isActive ? 'page' : undefined}
+                    to={overview.to}
+                    aria-current={active ? 'page' : undefined}
                     onClick={() => setOpen(false)}
                     className={cn(
                       'flex items-center gap-3 rounded-xl px-4 py-3.5 text-[15px] font-semibold',
-                      isActive ? 'bg-navy text-white' : 'bg-slate-50 text-slate-700 hover:bg-slate-100',
+                      active ? 'bg-navy text-white' : 'bg-slate-50 text-slate-700',
                     )}
                   >
-                    <Icon className="h-5 w-5 shrink-0 text-gold" />
-                    {label}
+                    <LayoutDashboard className="h-5 w-5 shrink-0 text-gold" />
+                    {overview.label}
                   </Link>
                 );
-              })}
+              })()}
+
+              {NAV_GROUPS.map((group) => (
+                <div key={group.label} className="mt-4">
+                  <p className="px-4 pb-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">{group.label}</p>
+                  <div className="grid gap-1 sm:grid-cols-2">
+                    {group.items.map(({ to, label, icon: Icon }) => {
+                      const active = isPathActive(location.pathname, to);
+                      return (
+                        <Link
+                          key={to}
+                          to={to}
+                          aria-current={active ? 'page' : undefined}
+                          onClick={() => setOpen(false)}
+                          className={cn(
+                            'flex items-center gap-3 rounded-xl px-4 py-3.5 text-[15px] font-semibold',
+                            active ? 'bg-navy text-white' : 'bg-slate-50 text-slate-700',
+                          )}
+                        >
+                          <Icon className="h-5 w-5 shrink-0 text-gold" />
+                          {label}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+
+              <div className="mt-4 grid gap-1 sm:grid-cols-2">
+                {NAV_LINKS.filter((l) => l.to !== '/').map(({ to, label, icon: Icon }) => {
+                  const active = isPathActive(location.pathname, to);
+                  return (
+                    <Link
+                      key={to}
+                      to={to}
+                      aria-current={active ? 'page' : undefined}
+                      onClick={() => setOpen(false)}
+                      className={cn(
+                        'flex items-center gap-3 rounded-xl px-4 py-3.5 text-[15px] font-semibold',
+                        active ? 'bg-navy text-white' : 'bg-slate-50 text-slate-700',
+                      )}
+                    >
+                      <Icon className="h-5 w-5 shrink-0 text-gold" />
+                      {label}
+                    </Link>
+                  );
+                })}
+              </div>
             </div>
             <div className="border-t border-slate-100 px-4 py-3 sm:px-6">
               <p className="flex items-center gap-1.5 text-xs font-bold text-navy">
