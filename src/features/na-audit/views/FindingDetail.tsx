@@ -155,6 +155,12 @@ export default function FindingDetail() {
               {laymanLines.map((line, i) => (
                 <p key={i}>{line}</p>
               ))}
+              {finding.amount != null && (
+                <p className="text-xs leading-relaxed text-slate-400">
+                  Paalala: ang halagang binanggit ni COA ay halaga ng isyung kanilang nakita ayon sa
+                  report — hindi ito awtomatikong nangangahulugang may ninakaw.
+                </p>
+              )}
               {termsFound.length > 0 && (
                 <div className="border-t border-slate-100 pt-3">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">

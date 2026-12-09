@@ -414,7 +414,7 @@ export function laymanFindingLines(f: LaymanFinding, fmtAmount: (n: number) => s
   ];
   if (f.amount != null) {
     lines.push(
-      `Ayon kay COA, ${fmtAmount(f.amount)} ang halagang apektado ng isyung ito${f.page ? ` (p. ${f.page}${f.sourceFile ? `, ${f.sourceFile}` : ""})` : ""}. Hindi ibig sabihin nito na may ninakaw — ito lang ang halagang binanggit ni COA na may problema ayon sa kanilang report.`,
+      `Ayon kay COA, ${fmtAmount(f.amount)} ang halagang apektado ng isyung ito${f.page ? ` (p. ${f.page}${f.sourceFile ? `, ${f.sourceFile}` : ""})` : ""}.`,
     );
   } else {
     lines.push(
