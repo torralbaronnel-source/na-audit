@@ -208,6 +208,27 @@ export default function OfficeReport() {
         </div>
       </div>
 
+      {/* Layman's summary — FIRST thing to read, before any numbers */}
+      <Card className="mb-5 border-gold/50 bg-[#fffdf5] shadow-[0_2px_12px_rgba(212,168,67,0.18)]">
+        <CardHeader
+          title="Buod para sa lahat — Paliwanag sa madaling salita"
+          sub="Layman's summary in Taglish · Para sa students at researchers · Basahin muna ito bago ang mga numero sa ibaba"
+          right={<Languages className="h-4 w-4 text-brand print:hidden" />}
+        />
+        <div className="space-y-3 px-5 py-4 text-sm leading-relaxed text-slate-600">
+          {laymanSummary.map((line, i) => (
+            <p key={i}>{line}</p>
+          ))}
+          <p className="text-xs text-slate-400">
+            Hindi kabisado ang isang termino? Buksan ang{" "}
+            <Link to="/glossary" className="font-bold text-brand hover:underline print:hidden">
+              Glossary — Audit Terms Paliwanag
+            </Link>
+            <span className="print:inline"> (Audit Terms — Paliwanag)</span>.
+          </p>
+        </div>
+      </Card>
+
       {/* Report header block (prints cleanly) */}
       <div className="mb-5 rounded-xl border-2 border-navy bg-white p-5 print:shadow-none sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
@@ -292,27 +313,6 @@ export default function OfficeReport() {
           determinations belong to COA.
         </p>
       </div>
-
-      {/* Layman's summary */}
-      <Card className="mb-5">
-        <CardHeader
-          title="Buod para sa lahat — Paliwanag sa madaling salita"
-          sub="Layman's summary in Taglish · Para sa students at researchers · Ang detalye at orihinal na text ni COA ay nasa ibaba"
-          right={<Languages className="h-4 w-4 text-brand print:hidden" />}
-        />
-        <div className="space-y-3 px-5 py-4 text-sm leading-relaxed text-slate-600">
-          {laymanSummary.map((line, i) => (
-            <p key={i}>{line}</p>
-          ))}
-          <p className="text-xs text-slate-400">
-            Hindi kabisado ang isang termino? Buksan ang{" "}
-            <Link to="/glossary" className="font-bold text-brand hover:underline print:hidden">
-              Glossary — Audit Terms Paliwanag
-            </Link>
-            <span className="print:inline"> (Audit Terms — Paliwanag)</span>.
-          </p>
-        </div>
-      </Card>
 
       {/* Documented signals */}
       <Card className="mb-5">
