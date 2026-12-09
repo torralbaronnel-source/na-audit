@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Link, useParams } from '../lib/navigation';
+import { useMemo, useState } from "react";
+import { Link, useParams } from "../lib/navigation";
 import {
   Area,
   AreaChart,
@@ -11,21 +11,35 @@ import {
   Tooltip,
   XAxis,
   YAxis,
-} from 'recharts';
-import { ExternalLink, FileText } from 'lucide-react';
-import { useApi } from '../hooks/useApi';
-import { getLgu } from '../services/api/betterGovApi';
-import { coaLinks } from '../services/api/coaApi';
-import { agencyDisplayName, flattenFindings } from '../services/adapters/auditAdapter';
-import { Card, CardHeader, EmptyState, ErrorState, LoadingSkeleton, OpinionBadge, SourceReference, StatCard, FilterSelect, tdCls, tdNumCls, thCls, thNumCls } from '../components/ui';
-import { ChartShell } from '../components/Layout';
-import { fmtAxisB, fmtNum, fmtPct, fmtPhp, fmtPhpShort, titleCaseType } from '../lib/format';
-import { GOV_SOURCES } from '../services/api/governmentSources';
-import { cn } from '../lib/cn';
+} from "recharts";
+import { ExternalLink, FileText } from "lucide-react";
+import { useApi } from "../hooks/useApi";
+import { getLgu } from "../services/api/betterGovApi";
+import { coaLinks } from "../services/api/coaApi";
+import { agencyDisplayName, flattenFindings } from "../services/adapters/auditAdapter";
+import {
+  Card,
+  CardHeader,
+  EmptyState,
+  ErrorState,
+  LoadingSkeleton,
+  OpinionBadge,
+  SourceReference,
+  StatCard,
+  FilterSelect,
+  tdCls,
+  tdNumCls,
+  thCls,
+  thNumCls,
+} from "../components/ui";
+import { ChartShell } from "../components/Layout";
+import { fmtAxisB, fmtNum, fmtPct, fmtPhp, fmtPhpShort, titleCaseType } from "../lib/format";
+import { GOV_SOURCES } from "../services/api/governmentSources";
+import { cn } from "../lib/cn";
 
 export default function AgencyProfile() {
-  const { slug = '' } = useParams();
-  const [year, setYear] = useState<string>('');
+  const { slug = "" } = useParams();
+  const [year, setYear] = useState<string>("");
   const state = useApi((s) => getLgu(slug, year ? Number(year) : undefined, s), [slug, year]);
   const env = state.data;
   const d = env?.data;
@@ -41,7 +55,9 @@ export default function AgencyProfile() {
     );
   }
   if (state.error || !env || !d) {
-    return <ErrorState message={state.error ?? 'Agency dossier not found.'} onRetry={state.reload} />;
+    return (
+      <ErrorState message={state.error ?? "Agency dossier not found."} onRetry={state.reload} />
+    );
   }
 
   const p = d.profile;
@@ -61,16 +77,34 @@ export default function AgencyProfile() {
   // 2002–2007 granular line items (present only when inspecting those years)
   const humanize = (k: string) =>
     k
-      .replace(/_php$/, '')
-      .replace(/\bira\b/g, 'IRA')
-      .replace(/\bmooe\b/g, 'MOO&E')
-      .replace(/\bppe\b/g, 'PPE')
-      .replace(/_/g, ' ')
+      .replace(/_php$/, "")
+      .replace(/\bira\b/g, "IRA")
+      .replace(/\bmooe\b/g, "MOO&E")
+      .replace(/\bppe\b/g, "PPE")
+      .replace(/_/g, " ")
       .replace(/\b\w/g, (c) => c.toUpperCase());
   const lineBlocks: { title: string; items: [string, number | null][] }[] = [
-    { title: 'Financial position — line items (CY 2002–2007)', items: Object.entries(rs?.statement_of_financial_position?.line_items_2002_2007 ?? {}) as [string, number | null][] },
-    { title: 'Financial performance — line items (CY 2002–2007)', items: Object.entries(rs?.statement_of_financial_performance?.line_items_2002_2007 ?? {}) as [string, number | null][] },
-    { title: 'Cash flows — line items (CY 2003–2007)', items: Object.entries(rs?.statement_of_cash_flows?.line_items_2003_2007 ?? {}) as [string, number | null][] },
+    {
+      title: "Financial position — line items (CY 2002–2007)",
+      items: Object.entries(rs?.statement_of_financial_position?.line_items_2002_2007 ?? {}) as [
+        string,
+        number | null,
+      ][],
+    },
+    {
+      title: "Financial performance — line items (CY 2002–2007)",
+      items: Object.entries(rs?.statement_of_financial_performance?.line_items_2002_2007 ?? {}) as [
+        string,
+        number | null,
+      ][],
+    },
+    {
+      title: "Cash flows — line items (CY 2003–2007)",
+      items: Object.entries(rs?.statement_of_cash_flows?.line_items_2003_2007 ?? {}) as [
+        string,
+        number | null,
+      ][],
+    },
   ].filter((b) => b.items.length > 0);
 
   const peer = d.per_capita_metrics?.peer_benchmark;
@@ -79,7 +113,9 @@ export default function AgencyProfile() {
   return (
     <div className="fade-up">
       <nav className="mb-4 text-xs text-slate-400" aria-label="Breadcrumb">
-        <Link to="/agencies" className="hover:text-brand">Agencies &amp; LGUs</Link>
+        <Link to="/agencies" className="hover:text-brand">
+          Agencies &amp; LGUs
+        </Link>
         <span className="mx-1.5">/</span>
         <span className="font-semibold text-slate-600">{name}</span>
       </nav>
@@ -87,14 +123,16 @@ export default function AgencyProfile() {
       <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-brand">
-            {titleCaseType(p.type)} · {p.region} · {p.islandGroup ?? ''}
+            {titleCaseType(p.type)} · {p.region} · {p.islandGroup ?? ""}
           </p>
-          <h1 className="mt-1 font-display text-2xl font-extrabold text-navy sm:text-3xl">{name}</h1>
+          <h1 className="mt-1 font-display text-2xl font-extrabold text-navy sm:text-3xl">
+            {name}
+          </h1>
           <p className="mt-1.5 text-sm text-slate-500">
-            PSGC {p.psgc ?? 'n/a'}
-            {p.cityClass ? ` · ${p.cityClass}` : ''}
-            {p.incomeClass ? ` · ${p.incomeClass} income class` : ''}
-            {p.pop2024 ? ` · Population (2024 ref) ${fmtNum(p.pop2024)}` : ''}
+            PSGC {p.psgc ?? "n/a"}
+            {p.cityClass ? ` · ${p.cityClass}` : ""}
+            {p.incomeClass ? ` · ${p.incomeClass} income class` : ""}
+            {p.pop2024 ? ` · Population (2024 ref) ${fmtNum(p.pop2024)}` : ""}
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             {rs?.audit_opinion && <OpinionBadge opinion={rs.audit_opinion.opinion} />}
@@ -125,7 +163,7 @@ export default function AgencyProfile() {
             value={year}
             onChange={setYear}
             options={[
-              { value: '', label: `Latest (${env.meta.inspected_year ?? '—'})` },
+              { value: "", label: `Latest (${env.meta.inspected_year ?? "—"})` },
               ...yearsAvail.map((y) => ({ value: String(y), label: `CY ${y}` })),
             ]}
           />
@@ -133,55 +171,147 @@ export default function AgencyProfile() {
       </div>
 
       <div className="mb-5 grid grid-cols-2 gap-4 xl:grid-cols-4">
-        <StatCard label="Total assets" value={fmtPhpShort(rs?.statement_of_financial_position?.assets_php)} sub={fmtPhp(rs?.statement_of_financial_position?.assets_php)} accent="#1d4ed8" />
-        <StatCard label="Total liabilities" value={fmtPhpShort(rs?.statement_of_financial_position?.liabilities_php)} sub={fmtPhp(rs?.statement_of_financial_position?.liabilities_php)} accent="#dc2626" />
-        <StatCard label="Revenue" value={fmtPhpShort(rs?.statement_of_financial_performance?.revenue_php)} sub={fmtPhp(rs?.statement_of_financial_performance?.revenue_php)} accent="#15803d" />
+        <StatCard
+          label="Total assets"
+          value={fmtPhpShort(rs?.statement_of_financial_position?.assets_php)}
+          sub={fmtPhp(rs?.statement_of_financial_position?.assets_php)}
+          accent="#1d4ed8"
+        />
+        <StatCard
+          label="Total liabilities"
+          value={fmtPhpShort(rs?.statement_of_financial_position?.liabilities_php)}
+          sub={fmtPhp(rs?.statement_of_financial_position?.liabilities_php)}
+          accent="#dc2626"
+        />
+        <StatCard
+          label="Revenue"
+          value={fmtPhpShort(rs?.statement_of_financial_performance?.revenue_php)}
+          sub={fmtPhp(rs?.statement_of_financial_performance?.revenue_php)}
+          accent="#15803d"
+        />
         <StatCard
           label="Surplus / (deficit)"
           value={fmtPhpShort(rs?.statement_of_financial_performance?.surplus_deficit_php)}
           sub={fmtPhp(rs?.statement_of_financial_performance?.surplus_deficit_php)}
           accent="#d97706"
         />
-        <StatCard label="Government equity" value={fmtPhpShort(rs?.statement_of_financial_position?.equity_php)} sub={fmtPhp(rs?.statement_of_financial_position?.equity_php)} />
-        <StatCard label="Cash, ending" value={fmtPhpShort(rs?.statement_of_cash_flows?.cash_ending_php)} sub={fmtPhp(rs?.statement_of_cash_flows?.cash_ending_php)} />
-        <StatCard label="Assets per capita" value={fmtPhpShort(d.per_capita_metrics?.assets_per_capita_php)} sub={d.per_capita_metrics?.assets_per_capita_php ? fmtPhp(d.per_capita_metrics.assets_per_capita_php) : 'Population reference not published'} />
-        <StatCard label="Debt-to-assets" value={fmtPct(d.per_capita_metrics?.debt_to_assets_pct, 2)} sub="Liabilities ÷ assets, inspected year" accent="#7c3aed" />
+        <StatCard
+          label="Government equity"
+          value={fmtPhpShort(rs?.statement_of_financial_position?.equity_php)}
+          sub={fmtPhp(rs?.statement_of_financial_position?.equity_php)}
+        />
+        <StatCard
+          label="Cash, ending"
+          value={fmtPhpShort(rs?.statement_of_cash_flows?.cash_ending_php)}
+          sub={fmtPhp(rs?.statement_of_cash_flows?.cash_ending_php)}
+        />
+        <StatCard
+          label="Assets per capita"
+          value={fmtPhpShort(d.per_capita_metrics?.assets_per_capita_php)}
+          sub={
+            d.per_capita_metrics?.assets_per_capita_php
+              ? fmtPhp(d.per_capita_metrics.assets_per_capita_php)
+              : "Population reference not published"
+          }
+        />
+        <StatCard
+          label="Debt-to-assets"
+          value={fmtPct(d.per_capita_metrics?.debt_to_assets_pct, 2)}
+          sub="Liabilities ÷ assets, inspected year"
+          accent="#7c3aed"
+        />
       </div>
 
       <div className="mb-5 grid gap-5 xl:grid-cols-2">
         <Card>
-          <CardHeader title="Financial history" sub="Assets vs revenue by fiscal year · Source: COA AFR via BetterGov" />
+          <CardHeader
+            title="Financial history"
+            sub="Assets vs revenue by fiscal year · Source: COA AFR via BetterGov"
+          />
           <ChartShell>
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={timeline} margin={{ top: 8, right: 12, bottom: 0, left: 4 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                <XAxis dataKey="year" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
-                <YAxis tickFormatter={fmtAxisB} tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} width={64} />
-                <Tooltip formatter={(v: unknown) => fmtPhpShort(Number(v) * 1e9)} labelFormatter={(y) => `CY ${y}`} />
+                <XAxis
+                  dataKey="year"
+                  tick={{ fontSize: 11, fill: "#64748b" }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis
+                  tickFormatter={fmtAxisB}
+                  tick={{ fontSize: 11, fill: "#64748b" }}
+                  axisLine={false}
+                  tickLine={false}
+                  width={64}
+                />
+                <Tooltip
+                  formatter={(v: unknown) => fmtPhpShort(Number(v) * 1e9)}
+                  labelFormatter={(y) => `CY ${y}`}
+                />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Area type="monotone" dataKey="assetsB" name="Assets" stroke="#1d4ed8" strokeWidth={2} fill="#1d4ed8" fillOpacity={0.12} />
-                <Area type="monotone" dataKey="revenueB" name="Revenue" stroke="#d4a843" strokeWidth={2} fill="#d4a843" fillOpacity={0.08} />
+                <Area
+                  type="monotone"
+                  dataKey="assetsB"
+                  name="Assets"
+                  stroke="#1d4ed8"
+                  strokeWidth={2}
+                  fill="#1d4ed8"
+                  fillOpacity={0.12}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="revenueB"
+                  name="Revenue"
+                  stroke="#d4a843"
+                  strokeWidth={2}
+                  fill="#d4a843"
+                  fillOpacity={0.08}
+                />
               </AreaChart>
             </ResponsiveContainer>
           </ChartShell>
         </Card>
 
         <Card>
-          <CardHeader title="Audit opinions & findings count" sub="Per fiscal year with a published opinion · findings itemised from CY 2017" />
+          <CardHeader
+            title="Audit opinions & findings count"
+            sub="Per fiscal year with a published opinion · findings itemised from CY 2017"
+          />
           {opinionSeries.length ? (
             <ChartShell>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={opinionSeries} margin={{ top: 8, right: 12, bottom: 0, left: 4 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                  <XAxis dataKey="year" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
-                  <Tooltip formatter={(v: unknown, name: unknown) => (name === 'Findings' ? `${fmtNum(Number(v))} itemised findings` : String(v))} labelFormatter={(y) => `CY ${y}`} />
+                  <XAxis
+                    dataKey="year"
+                    tick={{ fontSize: 11, fill: "#64748b" }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    allowDecimals={false}
+                    tick={{ fontSize: 11, fill: "#64748b" }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <Tooltip
+                    formatter={(v: unknown, name: unknown) =>
+                      name === "Findings" ? `${fmtNum(Number(v))} itemised findings` : String(v)
+                    }
+                    labelFormatter={(y) => `CY ${y}`}
+                  />
                   <Bar dataKey="findings" name="Findings" fill="#172554" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </ChartShell>
           ) : (
-            <div className="p-5"><EmptyState title="No opinion history published" message="The API returned no audit opinion years for this LGU." /></div>
+            <div className="p-5">
+              <EmptyState
+                title="No opinion history published"
+                message="The API returned no audit opinion years for this LGU."
+              />
+            </div>
           )}
         </Card>
       </div>
@@ -190,7 +320,14 @@ export default function AgencyProfile() {
         <CardHeader
           title={`Audit findings — ${name}`}
           sub={`${findings.length} itemised findings · CY 2017–2025 · COA’s own wording, amounts and page numbers`}
-          right={<Link to={`/findings?slug=${slug}`} className="text-sm font-bold text-brand hover:underline">Open in Findings Registry →</Link>}
+          right={
+            <Link
+              to={`/findings?slug=${slug}`}
+              className="text-sm font-bold text-brand hover:underline"
+            >
+              Open in Findings Registry →
+            </Link>
+          }
         />
         {findings.length === 0 ? (
           <div className="p-5">
@@ -204,15 +341,23 @@ export default function AgencyProfile() {
             {findings.slice(0, 12).map((f) => (
               <li key={f.id} className="px-5 py-4">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-md bg-navy px-2 py-0.5 text-[11px] font-bold text-white">CY {f.fy}</span>
-                  <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600">{f.category}</span>
+                  <span className="rounded-md bg-navy px-2 py-0.5 text-[11px] font-bold text-white">
+                    CY {f.fy}
+                  </span>
+                  <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600">
+                    {f.category}
+                  </span>
                   <OpinionBadge opinion={f.opinion} />
-                  {f.amount != null && <span className="tnum ml-auto text-sm font-bold text-navy">{fmtPhp(f.amount)}</span>}
+                  {f.amount != null && (
+                    <span className="tnum ml-auto text-sm font-bold text-navy">
+                      {fmtPhp(f.amount)}
+                    </span>
+                  )}
                 </div>
                 <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-600">{f.text}</p>
                 <p className="mt-1.5 text-xs text-slate-400">
-                  {f.sourceFile ? `${f.sourceFile}` : 'COA volume'}
-                  {f.page ? ` · p. ${f.page}` : ''}
+                  {f.sourceFile ? `${f.sourceFile}` : "COA volume"}
+                  {f.page ? ` · p. ${f.page}` : ""}
                 </p>
               </li>
             ))}
@@ -220,14 +365,20 @@ export default function AgencyProfile() {
         )}
         {findings.length > 12 && (
           <p className="border-t border-slate-100 px-5 py-3 text-xs text-slate-500">
-            + {findings.length - 12} more in the{' '}
-            <Link to={`/findings?slug=${slug}`} className="font-bold text-brand hover:underline">Findings Registry</Link>.
+            + {findings.length - 12} more in the{" "}
+            <Link to={`/findings?slug=${slug}`} className="font-bold text-brand hover:underline">
+              Findings Registry
+            </Link>
+            .
           </p>
         )}
       </Card>
 
       <Card className="mb-5">
-        <CardHeader title="Audit opinion history" sub="Every published opinion year for this agency" />
+        <CardHeader
+          title="Audit opinion history"
+          sub="Every published opinion year for this agency"
+        />
         <div className="scroll-thin overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead>
@@ -242,16 +393,23 @@ export default function AgencyProfile() {
               {(d.audit_opinions ?? []).map((o) => (
                 <tr key={o.fy} className="hover:bg-slate-50">
                   <td className="tnum px-5 py-3 font-semibold text-navy">CY {o.fy}</td>
-                  <td className="px-5 py-3"><OpinionBadge opinion={o.opinion} /></td>
+                  <td className="px-5 py-3">
+                    <OpinionBadge opinion={o.opinion} />
+                  </td>
                   <td className="tnum px-5 py-3 text-slate-600">{o.findings?.length ?? 0}</td>
                   <td className="px-5 py-3 text-xs text-slate-500">
                     <FileText className="mr-1 inline h-3.5 w-3.5 text-slate-400" />
-                    {o.sourceFile ?? '—'}{o.sourcePage ? ` · p. ${o.sourcePage}` : ''}
+                    {o.sourceFile ?? "—"}
+                    {o.sourcePage ? ` · p. ${o.sourcePage}` : ""}
                   </td>
                 </tr>
               ))}
               {(d.audit_opinions ?? []).length === 0 && (
-                <tr><td colSpan={4} className="px-5 py-8 text-center text-sm text-slate-400">No opinion years published by the API for this LGU.</td></tr>
+                <tr>
+                  <td colSpan={4} className="px-5 py-8 text-center text-sm text-slate-400">
+                    No opinion years published by the API for this LGU.
+                  </td>
+                </tr>
               )}
             </tbody>
           </table>
@@ -262,7 +420,7 @@ export default function AgencyProfile() {
         <Card className="mb-5">
           <CardHeader
             title="Per-capita peer benchmarks"
-            sub={`Compared with peer group “${d.per_capita_metrics?.peer_benchmark_group ?? 'peer LGUs'}” (${fmtNum(peer.count)} LGUs, medians)`}
+            sub={`Compared with peer group “${d.per_capita_metrics?.peer_benchmark_group ?? "peer LGUs"}” (${fmtNum(peer.count)} LGUs, medians)`}
           />
           <div className="scroll-thin overflow-x-auto">
             <table className="data-table w-full min-w-[560px] border-collapse text-left">
@@ -276,17 +434,23 @@ export default function AgencyProfile() {
               <tbody className="divide-y divide-slate-100">
                 <tr>
                   <td className={tdCls}>Assets per capita</td>
-                  <td className={tdNumCls}>{fmtPhp(d.per_capita_metrics?.assets_per_capita_php)}</td>
+                  <td className={tdNumCls}>
+                    {fmtPhp(d.per_capita_metrics?.assets_per_capita_php)}
+                  </td>
                   <td className={tdNumCls}>{fmtPhp(peer.medianAssetsPc)}</td>
                 </tr>
                 <tr>
                   <td className={tdCls}>Revenue per capita</td>
-                  <td className={tdNumCls}>{fmtPhp(d.per_capita_metrics?.revenue_per_capita_php)}</td>
+                  <td className={tdNumCls}>
+                    {fmtPhp(d.per_capita_metrics?.revenue_per_capita_php)}
+                  </td>
                   <td className={tdNumCls}>{fmtPhp(peer.medianRevPc)}</td>
                 </tr>
                 <tr>
                   <td className={tdCls}>Debt-to-assets ratio</td>
-                  <td className={tdNumCls}>{fmtPct(d.per_capita_metrics?.debt_to_assets_pct, 2)}</td>
+                  <td className={tdNumCls}>
+                    {fmtPct(d.per_capita_metrics?.debt_to_assets_pct, 2)}
+                  </td>
                   <td className={tdNumCls}>{fmtPct(peer.medianDebtRatio, 2)}</td>
                 </tr>
               </tbody>
@@ -297,7 +461,10 @@ export default function AgencyProfile() {
 
       {lineBlocks.map((block) => (
         <Card key={block.title} className="mb-5">
-          <CardHeader title={block.title} sub={`Inspected year CY ${rs?.fiscal_year} · Exact pesos as published`} />
+          <CardHeader
+            title={block.title}
+            sub={`Inspected year CY ${rs?.fiscal_year} · Exact pesos as published`}
+          />
           <div className="scroll-thin overflow-x-auto">
             <table className="data-table w-full min-w-[480px] border-collapse text-left">
               <tbody className="divide-y divide-slate-100">
@@ -315,7 +482,10 @@ export default function AgencyProfile() {
 
       {barangays.length > 0 && (
         <Card className="mb-5">
-          <CardHeader title="Barangay aggregates" sub="Rollup of this LGU’s barangays with submitted financial statements, by fiscal year" />
+          <CardHeader
+            title="Barangay aggregates"
+            sub="Rollup of this LGU’s barangays with submitted financial statements, by fiscal year"
+          />
           <div className="scroll-thin overflow-x-auto">
             <table className="data-table w-full min-w-[860px] border-collapse text-left">
               <thead>
@@ -332,8 +502,10 @@ export default function AgencyProfile() {
               <tbody className="divide-y divide-slate-100">
                 {barangays.map((b) => (
                   <tr key={b.fy}>
-                    <td className={cn(tdCls, 'font-bold text-navy')}>CY {b.fy}</td>
-                    <td className={tdNumCls}>{fmtNum(b.withFs)} / {fmtNum(b.totalBrgys)}</td>
+                    <td className={cn(tdCls, "font-bold text-navy")}>CY {b.fy}</td>
+                    <td className={tdNumCls}>
+                      {fmtNum(b.withFs)} / {fmtNum(b.totalBrgys)}
+                    </td>
                     <td className={tdNumCls}>{fmtPct(b.subRate)}</td>
                     <td className={tdNumCls}>{fmtPhpShort(b.assets)}</td>
                     <td className={tdNumCls}>{fmtPhpShort(b.revenue)}</td>
@@ -351,13 +523,35 @@ export default function AgencyProfile() {
         <p className="font-bold">How to verify this profile</p>
         <p className="mt-1 text-amber-800/90">
           Figures above come from COA Annual Financial Reports as normalised by BetterGov.ph
-          {env.meta.source_file ? ` (inspected volume: ${env.meta.source_file}${env.meta.source_page ? `, p. ${env.meta.source_page}` : ''})` : ''}.
-          The authoritative originals are COA’s published volumes — browse them in the{' '}
-          <a className="font-bold underline" href={coaLinks.annualAuditReports} target="_blank" rel="noreferrer">COA Annual Audit Reports repository</a>{' '}
-          or the <a className="font-bold underline" href={GOV_SOURCES.bettergov.url} target="_blank" rel="noreferrer">BetterGov dossier</a>.
+          {env.meta.source_file
+            ? ` (inspected volume: ${env.meta.source_file}${env.meta.source_page ? `, p. ${env.meta.source_page}` : ""})`
+            : ""}
+          . The authoritative originals are COA’s published volumes — browse them in the{" "}
+          <a
+            className="font-bold underline"
+            href={coaLinks.annualAuditReports}
+            target="_blank"
+            rel="noreferrer"
+          >
+            COA Annual Audit Reports repository
+          </a>{" "}
+          or the{" "}
+          <a
+            className="font-bold underline"
+            href={GOV_SOURCES.bettergov.url}
+            target="_blank"
+            rel="noreferrer"
+          >
+            BetterGov dossier
+          </a>
+          .
         </p>
         <div className="mt-3">
-          <SourceReference label="BetterGov API dossier" href={env.meta.url} meta={`slug ${slug}`} />
+          <SourceReference
+            label="BetterGov API dossier"
+            href={env.meta.url}
+            meta={`slug ${slug}`}
+          />
         </div>
       </div>
     </div>

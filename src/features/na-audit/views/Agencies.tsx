@@ -1,27 +1,60 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Link, useSearchParams } from '../lib/navigation';
-import { ArrowDownWideNarrow, ChevronLeft, ChevronRight, ExternalLink, Search } from 'lucide-react';
-import { useApi } from '../hooks/useApi';
-import { listLgus } from '../services/api/betterGovApi';
-import { coaLinks } from '../services/api/coaApi';
-import { Card, EmptyState, ErrorState, FilterSelect, LoadingSkeleton, OpinionBadge, PageHeader, SourceReference, inputCls, tdCls, tdNumCls, thCls, thNumCls } from '../components/ui';
-import { fmtNum, fmtPhpShort, titleCaseType } from '../lib/format';
-import { cn } from '../lib/cn';
+import { useEffect, useMemo, useState } from "react";
+import { Link, useSearchParams } from "../lib/navigation";
+import { ArrowDownWideNarrow, ChevronLeft, ChevronRight, ExternalLink, Search } from "lucide-react";
+import { useApi } from "../hooks/useApi";
+import { listLgus } from "../services/api/betterGovApi";
+import { coaLinks } from "../services/api/coaApi";
+import {
+  Card,
+  EmptyState,
+  ErrorState,
+  FilterSelect,
+  LoadingSkeleton,
+  OpinionBadge,
+  PageHeader,
+  SourceReference,
+  inputCls,
+  tdCls,
+  tdNumCls,
+  thCls,
+  thNumCls,
+} from "../components/ui";
+import { fmtNum, fmtPhpShort, titleCaseType } from "../lib/format";
+import { cn } from "../lib/cn";
 
 const PAGE_SIZE = 25;
-const REGIONS = ['NCR', 'CAR', 'R01', 'R02', 'R03', 'R04A', 'R04B', 'R05', 'R06', 'R07', 'R08', 'NIR', 'R09', 'R10', 'R11', 'R12', 'R13', 'BARMM'];
-const OPINIONS = ['Unmodified', 'Qualified', 'Adverse', 'Disclaimer', 'Not Audited'];
+const REGIONS = [
+  "NCR",
+  "CAR",
+  "R01",
+  "R02",
+  "R03",
+  "R04A",
+  "R04B",
+  "R05",
+  "R06",
+  "R07",
+  "R08",
+  "NIR",
+  "R09",
+  "R10",
+  "R11",
+  "R12",
+  "R13",
+  "BARMM",
+];
+const OPINIONS = ["Unmodified", "Qualified", "Adverse", "Disclaimer", "Not Audited"];
 
 export default function Agencies() {
   const [params, setParams] = useSearchParams();
-  const q = params.get('q') ?? '';
-  const type = params.get('type') ?? '';
-  const region = params.get('region') ?? '';
-  const opinion = params.get('opinion') ?? '';
-  const income = params.get('income') ?? '';
-  const sort = params.get('sort') ?? 'assets';
-  const order = params.get('order') ?? 'desc';
-  const page = Math.max(1, Number(params.get('page') ?? '1'));
+  const q = params.get("q") ?? "";
+  const type = params.get("type") ?? "";
+  const region = params.get("region") ?? "";
+  const opinion = params.get("opinion") ?? "";
+  const income = params.get("income") ?? "";
+  const sort = params.get("sort") ?? "assets";
+  const order = params.get("order") ?? "desc";
+  const page = Math.max(1, Number(params.get("page") ?? "1"));
   const [draftQ, setDraftQ] = useState(q);
 
   useEffect(() => setDraftQ(q), [q]);
@@ -29,10 +62,10 @@ export default function Agencies() {
   function update(patch: Record<string, string>) {
     const next = new URLSearchParams(params);
     for (const [k, v] of Object.entries(patch)) {
-      if (v === '' || v == null) next.delete(k);
+      if (v === "" || v == null) next.delete(k);
       else next.set(k, v);
     }
-    if (!('page' in patch)) next.delete('page');
+    if (!("page" in patch)) next.delete("page");
     setParams(next, { replace: true });
   }
 
@@ -56,7 +89,10 @@ export default function Agencies() {
   const total = state.data?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const showing = useMemo(
-    () => (state.data ? `${Math.min(total, (page - 1) * PAGE_SIZE + 1)}–${Math.min(total, page * PAGE_SIZE)} of ${fmtNum(total)}` : ''),
+    () =>
+      state.data
+        ? `${Math.min(total, (page - 1) * PAGE_SIZE + 1)}–${Math.min(total, page * PAGE_SIZE)} of ${fmtNum(total)}`
+        : "",
     [state.data, page, total],
   );
 
@@ -80,7 +116,9 @@ export default function Agencies() {
       <Card className="mb-5">
         <div className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-6">
           <label className="block sm:col-span-2 lg:col-span-2">
-            <span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-400">Search name / province / PSGC</span>
+            <span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Search name / province / PSGC
+            </span>
             <span className="relative block">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
@@ -90,7 +128,7 @@ export default function Agencies() {
                   update({ q: e.target.value.trim() });
                 }}
                 placeholder="e.g. Quezon, Cebu, 1381300000"
-                className={cn(inputCls, 'w-full pl-9')}
+                className={cn(inputCls, "w-full pl-9")}
               />
             </span>
           </label>
@@ -99,31 +137,40 @@ export default function Agencies() {
             value={type}
             onChange={(v) => update({ type: v })}
             options={[
-              { value: '', label: 'All types' },
-              { value: 'province', label: 'Province' },
-              { value: 'city', label: 'City' },
-              { value: 'municipality', label: 'Municipality' },
+              { value: "", label: "All types" },
+              { value: "province", label: "Province" },
+              { value: "city", label: "City" },
+              { value: "municipality", label: "Municipality" },
             ]}
           />
           <FilterSelect
             label="Region"
             value={region}
             onChange={(v) => update({ region: v })}
-            options={[{ value: '', label: 'All regions' }, ...REGIONS.map((r) => ({ value: r, label: r }))]}
+            options={[
+              { value: "", label: "All regions" },
+              ...REGIONS.map((r) => ({ value: r, label: r })),
+            ]}
           />
           <FilterSelect
             label="Latest opinion"
             value={opinion}
             onChange={(v) => update({ opinion: v })}
-            options={[{ value: '', label: 'Any opinion' }, ...OPINIONS.map((o) => ({ value: o, label: o }))]}
+            options={[
+              { value: "", label: "Any opinion" },
+              ...OPINIONS.map((o) => ({ value: o, label: o })),
+            ]}
           />
           <FilterSelect
             label="Income class"
             value={income}
             onChange={(v) => update({ income: v })}
             options={[
-              { value: '', label: 'Any class' },
-              ...['1st', '2nd', '3rd', '4th', '5th', '6th', 'Special'].map((c) => ({ value: c, label: `${c} class` })),
+              { value: "", label: "Any class" },
+              ...["1st", "2nd", "3rd", "4th", "5th", "6th", "Special"].map((c) => ({
+                value: c,
+                label: `${c} class`,
+              })),
             ]}
           />
         </div>
@@ -131,28 +178,32 @@ export default function Agencies() {
           <ArrowDownWideNarrow className="h-4 w-4 text-slate-400" />
           <span className="text-xs font-semibold text-slate-500">Sort by</span>
           {[
-            ['assets', 'Assets'],
-            ['revenue', 'Revenue'],
-            ['pop', 'Population'],
-            ['name', 'Name'],
-            ['years', 'Years reported'],
-          ].map(([v = '', l]) => (
+            ["assets", "Assets"],
+            ["revenue", "Revenue"],
+            ["assets_per_capita", "Assets per capita"],
+            ["cagr", "Growth (CAGR)"],
+            ["pop", "Population"],
+            ["name", "Name"],
+            ["years", "Years reported"],
+          ].map(([v = "", l]) => (
             <button
               key={v}
               onClick={() => update({ sort: v })}
               className={cn(
-                'rounded-full px-3 py-1 text-xs font-bold',
-                sort === v ? 'bg-navy text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200',
+                "rounded-full px-3 py-1 text-xs font-bold",
+                sort === v
+                  ? "bg-navy text-white"
+                  : "bg-slate-100 text-slate-600 hover:bg-slate-200",
               )}
             >
               {l}
             </button>
           ))}
           <button
-            onClick={() => update({ order: order === 'desc' ? 'asc' : 'desc' })}
+            onClick={() => update({ order: order === "desc" ? "asc" : "desc" })}
             className="ml-auto rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600 hover:bg-slate-200"
           >
-            Order: {order === 'desc' ? 'Highest first ↓' : 'Lowest first ↑'}
+            Order: {order === "desc" ? "Highest first ↓" : "Lowest first ↑"}
           </button>
         </div>
       </Card>
@@ -169,8 +220,13 @@ export default function Agencies() {
       {state.data && state.data.items.length > 0 && (
         <>
           <p className="mb-3 text-xs text-slate-500">
-            Showing <span className="font-bold text-navy">{showing}</span> · Latest fiscal year CY 2025 unless noted ·{' '}
-            <SourceReference label="BetterGov directory" href="https://audits.bettergov.ph/docs" meta="COA AFR 2002–2025 · PSA PSGC Q2 2024" />
+            Showing <span className="font-bold text-navy">{showing}</span> · Latest fiscal year CY
+            2025 unless noted ·{" "}
+            <SourceReference
+              label="BetterGov directory"
+              href="https://audits.bettergov.ph/docs"
+              meta="COA AFR 2002–2025 · PSA PSGC Q2 2024"
+            />
           </p>
           <Card className="overflow-hidden">
             <div className="scroll-thin max-h-[640px] overflow-auto">
@@ -190,11 +246,19 @@ export default function Agencies() {
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {state.data.items.map((l) => (
-                    <tr key={l.slug} className="[&>td:first-child]:border-l-2 [&>td:first-child]:border-l-transparent">
+                    <tr
+                      key={l.slug}
+                      className="[&>td:first-child]:border-l-2 [&>td:first-child]:border-l-transparent"
+                    >
                       <td className={tdCls}>
-                        <Link to={`/agencies/${l.slug}`} className="font-display text-sm font-bold text-navy">
+                        <Link
+                          to={`/agencies/${l.slug}`}
+                          className="font-display text-sm font-bold text-navy"
+                        >
                           {l.name}
-                          {l.province ? <span className="font-medium text-slate-400"> · {l.province}</span> : null}
+                          {l.province ? (
+                            <span className="font-medium text-slate-400"> · {l.province}</span>
+                          ) : null}
                         </Link>
                         <span className="block text-[11px]">
                           <Link to={`/agencies/${l.slug}/report`} className="font-bold text-brand">
@@ -203,17 +267,25 @@ export default function Agencies() {
                         </span>
                       </td>
                       <td className={tdCls}>
-                        {titleCaseType(l.type)} · <span className="font-semibold text-slate-500">{l.region}</span>
+                        {titleCaseType(l.type)} ·{" "}
+                        <span className="font-semibold text-slate-500">{l.region}</span>
                       </td>
-                      <td className={tdCls}>{l.income_class ? `${l.income_class} class` : '—'}</td>
-                      <td className={cn(tdNumCls, 'font-bold text-navy')}>{fmtPhpShort(l.latest_assets_php)}</td>
+                      <td className={tdCls}>{l.income_class ? `${l.income_class} class` : "—"}</td>
+                      <td className={cn(tdNumCls, "font-bold text-navy")}>
+                        {fmtPhpShort(l.latest_assets_php)}
+                      </td>
                       <td className={tdNumCls}>{fmtPhpShort(l.latest_revenue_php)}</td>
                       <td className={tdNumCls}>{fmtPhpShort(l.latest_surplus_php)}</td>
                       <td className={tdCls}>
                         <OpinionBadge opinion={l.latest_opinion} />
                       </td>
-                      <td className={cn(tdNumCls, (l.latest_findings_count ?? 0) > 0 && 'font-bold text-red-600')}>
-                        {l.latest_findings_count ?? '—'}
+                      <td
+                        className={cn(
+                          tdNumCls,
+                          (l.latest_findings_count ?? 0) > 0 && "font-bold text-red-600",
+                        )}
+                      >
+                        {l.latest_findings_count ?? "—"}
                       </td>
                       <td className={tdNumCls}>{fmtNum(l.years_reported)}</td>
                     </tr>
@@ -224,7 +296,9 @@ export default function Agencies() {
           </Card>
 
           <div className="mt-6 flex items-center justify-between">
-            <p className="text-xs text-slate-500">Page {page} of {fmtNum(totalPages)}</p>
+            <p className="text-xs text-slate-500">
+              Page {page} of {fmtNum(totalPages)}
+            </p>
             <div className="flex gap-2">
               <button
                 disabled={page <= 1}

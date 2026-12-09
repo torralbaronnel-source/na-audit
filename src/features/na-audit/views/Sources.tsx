@@ -1,11 +1,17 @@
-import { useEffect, useState } from 'react';
-import { CheckCircle2, ExternalLink, FileText, Globe, XCircle } from 'lucide-react';
-import { useApi } from '../hooks/useApi';
-import { getDiscovery, getOpinions, getOverview, getSources, pingApi } from '../services/api/betterGovApi';
-import { coaLinks, COA_NOTE } from '../services/api/coaApi';
-import { GOV_SOURCES } from '../services/api/governmentSources';
-import { Card, CardHeader, ErrorState, LoadingSkeleton, PageHeader } from '../components/ui';
-import { fmtNum } from '../lib/format';
+import { useEffect, useState } from "react";
+import { CheckCircle2, ExternalLink, FileText, Globe, XCircle } from "lucide-react";
+import { useApi } from "../hooks/useApi";
+import {
+  getDiscovery,
+  getOpinions,
+  getOverview,
+  getSources,
+  pingApi,
+} from "../services/api/betterGovApi";
+import { coaLinks, COA_NOTE } from "../services/api/coaApi";
+import { GOV_SOURCES } from "../services/api/governmentSources";
+import { Card, CardHeader, ErrorState, LoadingSkeleton, PageHeader } from "../components/ui";
+import { fmtNum } from "../lib/format";
 
 function StatusRow({ label, ok, detail }: { label: string; ok: boolean | null; detail: string }) {
   return (
@@ -34,7 +40,9 @@ export default function Sources() {
 
   useEffect(() => {
     const ctrl = new AbortController();
-    pingApi(ctrl.signal).then(setApiOk).catch(() => setApiOk(false));
+    pingApi(ctrl.signal)
+      .then(setApiOk)
+      .catch(() => setApiOk(false));
     return () => ctrl.abort();
   }, []);
 
@@ -50,17 +58,20 @@ export default function Sources() {
 
       <div className="grid gap-5 xl:grid-cols-2">
         <Card>
-          <CardHeader title="Live API availability" sub="Checked from your browser at page load — no server proxy involved" />
+          <CardHeader
+            title="Live API availability"
+            sub="Checked from your browser at page load — no server proxy involved"
+          />
           <div>
             <StatusRow
               label="BetterGov COA LGU Financial Statements API"
               ok={apiOk}
               detail={
                 apiOk
-                  ? 'Reachable · audits.bettergov.ph/api/v1 · CORS-open, read-only, no key'
+                  ? "Reachable · audits.bettergov.ph/api/v1 · CORS-open, read-only, no key"
                   : apiOk === false
-                    ? 'Unreachable from this browser (network/CORS). Pages will show error states with official-source links — never fallback mock data.'
-                    : 'Probing https://audits.bettergov.ph/api/v1/overview …'
+                    ? "Unreachable from this browser (network/CORS). Pages will show error states with official-source links — never fallback mock data."
+                    : "Probing https://audits.bettergov.ph/api/v1/overview …"
               }
             />
             <StatusRow
@@ -71,24 +82,37 @@ export default function Sources() {
             <StatusRow
               label="Overview dataset"
               ok={overview.loading ? null : !overview.error}
-              detail={overview.error ? overview.error : 'GET /api/v1/overview — national rollups, opinions, findings summary'}
+              detail={
+                overview.error
+                  ? overview.error
+                  : "GET /api/v1/overview — national rollups, opinions, findings summary"
+              }
             />
             <StatusRow
               label="Opinions & findings summary"
               ok={opinions.loading ? null : !opinions.error}
-              detail={opinions.error ? opinions.error : 'GET /api/v1/opinions — opinion trends + CY 2017–2025 findings summary'}
+              detail={
+                opinions.error
+                  ? opinions.error
+                  : "GET /api/v1/opinions — opinion trends + CY 2017–2025 findings summary"
+              }
             />
           </div>
         </Card>
 
         <Card>
-          <CardHeader title="Primary sources" sub="Authoritative originals remain with their publishers" />
+          <CardHeader
+            title="Primary sources"
+            sub="Authoritative originals remain with their publishers"
+          />
           <ul className="divide-y divide-slate-50">
             {[
               {
                 name: GOV_SOURCES.coa.name,
                 href: coaLinks.annualAuditReports,
-                desc: 'Annual Audit Reports & Annual Financial Reports — the authoritative source for every record. ' + COA_NOTE,
+                desc:
+                  "Annual Audit Reports & Annual Financial Reports — the authoritative source for every record. " +
+                  COA_NOTE,
                 icon: <FileText className="h-5 w-5 text-navy" />,
               },
               {
@@ -98,17 +122,24 @@ export default function Sources() {
                 icon: <Globe className="h-5 w-5 text-brand" />,
               },
               {
-                name: 'PSA PSGC Q2 2024 + Census populations',
-                href: 'https://psa.gov.ph/',
-                desc: 'Classification and population enrichment used for per-capita metrics (via BetterGov).',
+                name: "PSA PSGC Q2 2024 + Census populations",
+                href: "https://psa.gov.ph/",
+                desc: "Classification and population enrichment used for per-capita metrics (via BetterGov).",
                 icon: <Globe className="h-5 w-5 text-slate-400" />,
               },
             ].map((s) => (
               <li key={s.name} className="px-5 py-4">
                 <div className="flex gap-3">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-slate-50">{s.icon}</span>
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-slate-50">
+                    {s.icon}
+                  </span>
                   <div>
-                    <a href={s.href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm font-bold text-navy hover:text-brand hover:underline">
+                    <a
+                      href={s.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-sm font-bold text-navy hover:text-brand hover:underline"
+                    >
                       {s.name} <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
                     </a>
                     <p className="mt-1 text-sm leading-relaxed text-slate-500">{s.desc}</p>
@@ -118,17 +149,43 @@ export default function Sources() {
             ))}
           </ul>
           <div className="border-t border-slate-100 px-5 py-3 text-xs text-slate-400">
-            Supplemental context (linked, not duplicated):{' '}
-            <a className="font-semibold text-brand hover:underline" href={GOV_SOURCES.dbm.url} target="_blank" rel="noreferrer">DBM</a> ·{' '}
-            <a className="font-semibold text-brand hover:underline" href={GOV_SOURCES.foi.url} target="_blank" rel="noreferrer">FOI Philippines</a> ·{' '}
-            <a className="font-semibold text-brand hover:underline" href={GOV_SOURCES.philgeps.url} target="_blank" rel="noreferrer">PhilGEPS</a>
+            Supplemental context (linked, not duplicated):{" "}
+            <a
+              className="font-semibold text-brand hover:underline"
+              href={GOV_SOURCES.dbm.url}
+              target="_blank"
+              rel="noreferrer"
+            >
+              DBM
+            </a>{" "}
+            ·{" "}
+            <a
+              className="font-semibold text-brand hover:underline"
+              href={GOV_SOURCES.foi.url}
+              target="_blank"
+              rel="noreferrer"
+            >
+              FOI Philippines
+            </a>{" "}
+            ·{" "}
+            <a
+              className="font-semibold text-brand hover:underline"
+              href={GOV_SOURCES.philgeps.url}
+              target="_blank"
+              rel="noreferrer"
+            >
+              PhilGEPS
+            </a>
           </div>
         </Card>
       </div>
 
       <div className="mt-5 grid gap-5 xl:grid-cols-2">
         <Card>
-          <CardHeader title="Endpoints Na-Audit uses" sub="Documented public endpoints only — see the OpenAPI spec" />
+          <CardHeader
+            title="Endpoints Na-Audit uses"
+            sub="Documented public endpoints only — see the OpenAPI spec"
+          />
           <div className="scroll-thin overflow-x-auto">
             <table className="w-full min-w-[520px] text-left text-sm">
               <thead>
@@ -139,15 +196,42 @@ export default function Sources() {
               </thead>
               <tbody className="divide-y divide-slate-50">
                 {[
-                  ['GET /api/v1/overview', 'Dashboard totals, national trends, opinion distribution, findings summary, highlights'],
-                  ['GET /api/v1/lgus?q=&type=&region=&opinion=&income_class=&sort=&limit=&offset=', 'Agency directory with server-side search, filters, sorting, pagination'],
-                  ['GET /api/v1/lgus/{slug}?year=', 'Agency dossier: statements, opinion history, itemised findings (CY 2017–2025), per-capita metrics'],
-                  ['GET /api/v1/opinions', 'Opinion trends + national findings-by-category/year summary'],
-                  ['GET /api/v1/years · /years/{year}', 'Reports library, per-year snapshots, and barangay aggregates (?include_barangays=true)'],
-                  ['GET /api/v1/regions · /regions/{code}', 'Regional summaries, tier series, and LGU rosters'],
-                  ['GET /api/v1/compare?slugs=&metric=&year=', 'Financial Statements explorer (2–5 LGUs)'],
-                  ['GET /api/v1/sources', 'Accounting eras, PSGC coverage, archive links (this page)'],
-                  ['GET /api/v1', 'Live discovery index: service meta + endpoint list (shown in bulk archives above)'],
+                  [
+                    "GET /api/v1/overview",
+                    "Dashboard totals, national trends, opinion distribution, findings summary, highlights",
+                  ],
+                  [
+                    "GET /api/v1/lgus?q=&type=&region=&opinion=&income_class=&sort=&limit=&offset=",
+                    "Agency directory with server-side search, filters, sorting, pagination",
+                  ],
+                  [
+                    "GET /api/v1/lgus/{slug}?year=",
+                    "Agency dossier: statements, opinion history, itemised findings (CY 2017–2025), per-capita metrics",
+                  ],
+                  [
+                    "GET /api/v1/opinions",
+                    "Opinion trends + national findings-by-category/year summary",
+                  ],
+                  [
+                    "GET /api/v1/years · /years/{year}",
+                    "Reports library, per-year snapshots, and barangay aggregates (?include_barangays=true)",
+                  ],
+                  [
+                    "GET /api/v1/regions · /regions/{code}",
+                    "Regional summaries, tier series, and LGU rosters",
+                  ],
+                  [
+                    "GET /api/v1/compare?slugs=&metric=&year=",
+                    "Financial Statements explorer (2–5 LGUs)",
+                  ],
+                  [
+                    "GET /api/v1/sources",
+                    "Accounting eras, PSGC coverage, archive links (this page)",
+                  ],
+                  [
+                    "GET /api/v1",
+                    "Live discovery index: service meta + endpoint list (shown in bulk archives above)",
+                  ],
                 ].map(([ep, use]) => (
                   <tr key={ep} className="hover:bg-slate-50">
                     <td className="px-5 py-3 font-mono text-xs font-semibold text-brand">{ep}</td>
@@ -158,46 +242,63 @@ export default function Sources() {
             </table>
           </div>
           <p className="border-t border-slate-100 px-5 py-3 text-xs text-slate-400">
-            OpenAPI spec:{' '}
-            <a className="font-semibold text-brand hover:underline" href="https://audits.bettergov.ph/api/v1/openapi.json" target="_blank" rel="noreferrer">
+            OpenAPI spec:{" "}
+            <a
+              className="font-semibold text-brand hover:underline"
+              href="https://audits.bettergov.ph/api/v1/openapi.json"
+              target="_blank"
+              rel="noreferrer"
+            >
               audits.bettergov.ph/api/v1/openapi.json
             </a>
           </p>
         </Card>
 
         <Card>
-          <CardHeader title="Methodology & known limitations" sub="Read this before citing any figure" />
+          <CardHeader
+            title="Methodology & known limitations"
+            sub="Read this before citing any figure"
+          />
           <div className="space-y-4 px-5 py-4 text-sm leading-relaxed text-slate-600">
             <p>
-              <span className="font-bold text-navy">Normalisation.</span> BetterGov normalises COA AFR volumes to exact
-              Philippine pesos across three accounting eras — NGAS (2002–2014), PPSAS (2015–2019, transfers included in
-              revenue), IPSAS (2020–2025, subsidies and later non-operating income split out). Cross-era comparisons
-              must keep this in mind.
+              <span className="font-bold text-navy">Normalisation.</span> BetterGov normalises COA
+              AFR volumes to exact Philippine pesos across three accounting eras — NGAS (2002–2014),
+              PPSAS (2015–2019, transfers included in revenue), IPSAS (2020–2025, subsidies and
+              later non-operating income split out). Cross-era comparisons must keep this in mind.
             </p>
             <p>
-              <span className="font-bold text-navy">Findings coverage.</span> Itemised COA findings exist only for
-              <span className="font-bold text-navy"> CY 2017–2025</span> in this dataset — {opinions.data?.findingsSummary ? fmtNum(opinions.data.findingsSummary.totalFindings) : '36,921'} findings
-              {' '}across {opinions.data?.findingsSummary ? fmtNum(opinions.data.findingsSummary.lguCountWithFindings) : '1,712'} LGUs.
-              Earlier years have statements and opinions only.
+              <span className="font-bold text-navy">Findings coverage.</span> Itemised COA findings
+              exist only for
+              <span className="font-bold text-navy"> CY 2017–2025</span> in this dataset —{" "}
+              {opinions.data?.findingsSummary
+                ? fmtNum(opinions.data.findingsSummary.totalFindings)
+                : "36,921"}{" "}
+              findings across{" "}
+              {opinions.data?.findingsSummary
+                ? fmtNum(opinions.data.findingsSummary.lguCountWithFindings)
+                : "1,712"}{" "}
+              LGUs. Earlier years have statements and opinions only.
             </p>
             <p>
-              <span className="font-bold text-navy">Scope.</span> The API covers LGUs only (provinces, cities,
-              municipalities) — 1,934 entities. NGAs and GOCCs are not in this dataset; Na-Audit links to COA for them
-              rather than fabricating profiles.
+              <span className="font-bold text-navy">Scope.</span> The API covers LGUs only
+              (provinces, cities, municipalities) — 1,934 entities. NGAs and GOCCs are not in this
+              dataset; Na-Audit links to COA for them rather than fabricating profiles.
             </p>
             <p>
-              <span className="font-bold text-navy">Recommendations.</span> The API does not publish recommendation
-              text or implementation status. Na-Audit therefore shows “Not Available in API” on the tracker and groups
-              findings only as <em>unverified candidate</em> recurrences by agency + category.
+              <span className="font-bold text-navy">Recommendations.</span> The API does not publish
+              recommendation text or implementation status. Na-Audit therefore shows “Not Available
+              in API” on the tracker and groups findings only as <em>unverified candidate</em>{" "}
+              recurrences by agency + category.
             </p>
             <p>
-              <span className="font-bold text-navy">Client-side processing.</span> All filtering, grouping and charting
-              happens in your browser. Responses are cached in-memory for the session only. There is no Na-Audit
-              database, account system, or server — by design.
+              <span className="font-bold text-navy">Client-side processing.</span> All filtering,
+              grouping and charting happens in your browser. Responses are cached in-memory for the
+              session only. There is no Na-Audit database, account system, or server — by design.
             </p>
             <p>
-              <span className="font-bold text-navy">Missing ≠ non-compliance.</span> “No records found”, “no data
-              available”, “not yet indexed” and “API unavailable” are kept distinct throughout the app.
+              <span className="font-bold text-navy">Missing ≠ non-compliance.</span> “No records
+              found”, “no data available”, “not yet indexed” and “API unavailable” are kept distinct
+              throughout the app.
             </p>
           </div>
         </Card>
@@ -205,8 +306,16 @@ export default function Sources() {
 
       <Card className="mt-5">
         <CardHeader title="Accounting eras & bulk archives" sub="From GET /api/v1/sources (live)" />
-        {sources.loading && <div className="p-5"><LoadingSkeleton rows={4} /></div>}
-        {sources.error && <div className="p-5"><ErrorState message={sources.error} onRetry={sources.reload} /></div>}
+        {sources.loading && (
+          <div className="p-5">
+            <LoadingSkeleton rows={4} />
+          </div>
+        )}
+        {sources.error && (
+          <div className="p-5">
+            <ErrorState message={sources.error} onRetry={sources.reload} />
+          </div>
+        )}
         {sources.data && (
           <>
             <div className="scroll-thin overflow-x-auto">
@@ -238,28 +347,50 @@ export default function Sources() {
                 <p className="font-bold text-navy">Bulk archives (BetterGov-published)</p>
                 <ul className="mt-2 space-y-1.5 text-slate-500">
                   {archives.sqlite_database && (
-                    <li><a className="font-semibold text-brand hover:underline" href={archives.sqlite_database} target="_blank" rel="noreferrer">SQLite database download</a> <span className="text-xs text-slate-400">(verified reachable · for researchers — Na-Audit itself runs entirely in-browser)</span></li>
+                    <li>
+                      <a
+                        className="font-semibold text-brand hover:underline"
+                        href={archives.sqlite_database}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        SQLite database download
+                      </a>{" "}
+                      <span className="text-xs text-slate-400">
+                        (verified reachable · for researchers — Na-Audit itself runs entirely
+                        in-browser)
+                      </span>
+                    </li>
                   )}
                   {(archives.csv_exports ?? []).map((u) => (
-                    <li key={u} className="font-mono text-xs text-slate-400 line-through decoration-slate-300">
-                      {u.replace('https://audits-assets.bettergov.ph/', '')}
+                    <li
+                      key={u}
+                      className="font-mono text-xs text-slate-400 line-through decoration-slate-300"
+                    >
+                      {u.replace("https://audits-assets.bettergov.ph/", "")}
                     </li>
                   ))}
                 </ul>
                 <p className="mt-2 text-xs leading-relaxed text-amber-700">
                   CSV exports and verification manifests listed by the API currently return HTTP 404
-                  (verified December 2026) — use the live APIJSON endpoints above or the SQLite download instead.
-                  Na-Audit does not link to dead downloads.
+                  (verified December 2026) — use the live APIJSON endpoints above or the SQLite
+                  download instead. Na-Audit does not link to dead downloads.
                 </p>
                 {discovery.data?.meta && (
                   <p className="mt-2 text-xs text-slate-400">
-                    Discovery index (GET /api/v1): {Object.entries(discovery.data.meta).filter(([k]) => k !== 'disclaimer').map(([k, v]) => `${k}: ${v}`).join(' · ')}
+                    Discovery index (GET /api/v1):{" "}
+                    {Object.entries(discovery.data.meta)
+                      .filter(([k]) => k !== "disclaimer")
+                      .map(([k, v]) => `${k}: ${v}`)
+                      .join(" · ")}
                   </p>
                 )}
                 {sources.data.psgc_enrichment && (
                   <p className="mt-3 text-xs text-slate-400">
-                    PSGC enrichment:{' '}
-                    {Object.entries(sources.data.psgc_enrichment).map(([k, v]) => `${k}: ${v}`).join(' · ')}
+                    PSGC enrichment:{" "}
+                    {Object.entries(sources.data.psgc_enrichment)
+                      .map(([k, v]) => `${k}: ${v}`)
+                      .join(" · ")}
                   </p>
                 )}
               </div>

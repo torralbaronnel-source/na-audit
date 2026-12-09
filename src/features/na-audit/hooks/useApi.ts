@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { ApiError } from '../services/api/apiClient';
+import { useEffect, useState } from "react";
+import { ApiError } from "../services/api/apiClient";
 
 export interface ApiState<T> {
   data: T | null;
@@ -9,7 +9,10 @@ export interface ApiState<T> {
 }
 
 /** Fetch hook with AbortController cancellation. `deps` re-runs the loader. */
-export function useApi<T>(loader: (signal: AbortSignal) => Promise<T>, deps: unknown[] = []): ApiState<T> {
+export function useApi<T>(
+  loader: (signal: AbortSignal) => Promise<T>,
+  deps: unknown[] = [],
+): ApiState<T> {
   const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -29,7 +32,9 @@ export function useApi<T>(loader: (signal: AbortSignal) => Promise<T>, deps: unk
       .catch((e) => {
         if (ctrl.signal.aborted) return;
         setLoading(false);
-        setError(e instanceof ApiError ? e.message : 'Something went wrong while loading this data.');
+        setError(
+          e instanceof ApiError ? e.message : "Something went wrong while loading this data.",
+        );
       });
     return () => ctrl.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps

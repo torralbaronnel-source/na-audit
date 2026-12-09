@@ -1,9 +1,17 @@
-import { useMemo, useState } from 'react';
-import { BookOpen, FileText, Link2, Search, ShieldCheck, Upload } from 'lucide-react';
-import { coaLinks } from '../services/api/coaApi';
-import { Card, CardHeader, EmptyState, ErrorState, PageHeader, SourceReference, inputCls } from '../components/ui';
-import { fmtNum } from '../lib/format';
-import { cn } from '../lib/cn';
+import { useMemo, useState } from "react";
+import { BookOpen, FileText, Link2, Search, ShieldCheck, Upload } from "lucide-react";
+import { coaLinks } from "../services/api/coaApi";
+import {
+  Card,
+  CardHeader,
+  EmptyState,
+  ErrorState,
+  PageHeader,
+  SourceReference,
+  inputCls,
+} from "../components/ui";
+import { fmtNum } from "../lib/format";
+import { cn } from "../lib/cn";
 
 /**
  * COA PDF Reader (PRD Phase 4, client-side only).
@@ -18,7 +26,18 @@ interface ExtractedPage {
   text: string;
 }
 
-const KEYWORDS = ['recommend', 'observation', 'opinion', 'amount', 'finding', 'deficien', 'overstatement', 'unliquidated', 'suspension', 'disallowance'];
+const KEYWORDS = [
+  "recommend",
+  "observation",
+  "opinion",
+  "amount",
+  "finding",
+  "deficien",
+  "overstatement",
+  "unliquidated",
+  "suspension",
+  "disallowance",
+];
 
 function snippetsFor(pages: ExtractedPage[], query: string) {
   const q = query.trim().toLowerCase();
@@ -31,7 +50,7 @@ function snippetsFor(pages: ExtractedPage[], query: string) {
     while (idx >= 0 && guard < 3) {
       const start = Math.max(0, idx - 90);
       const end = Math.min(p.text.length, idx + q.length + 140);
-      out.push({ page: p.page, snippet: `…${p.text.slice(start, end).replace(/\s+/g, ' ')}…` });
+      out.push({ page: p.page, snippet: `…${p.text.slice(start, end).replace(/\s+/g, " ")}…` });
       idx = hay.indexOf(q, idx + q.length);
       guard++;
     }
@@ -40,17 +59,20 @@ function snippetsFor(pages: ExtractedPage[], query: string) {
 }
 
 export default function PdfReader() {
-  const [fileName, setFileName] = useState('');
+  const [fileName, setFileName] = useState("");
   const [pages, setPages] = useState<ExtractedPage[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [query, setQuery] = useState('');
-  const [url, setUrl] = useState('');
+  const [query, setQuery] = useState("");
+  const [url, setUrl] = useState("");
   const [urlError, setUrlError] = useState<string | null>(null);
 
   const stats = useMemo(() => {
     const chars = pages.reduce((s, p) => s + p.text.length, 0);
-    const words = pages.reduce((s, p) => s + (p.text.trim() ? p.text.trim().split(/\s+/).length : 0), 0);
+    const words = pages.reduce(
+      (s, p) => s + (p.text.trim() ? p.text.trim().split(/\s+/).length : 0),
+      0,
+    );
     return { chars, words };
   }, [pages]);
 
@@ -77,8 +99,8 @@ export default function PdfReader() {
     setError(null);
     setUrlError(null);
     try {
-      const pdfjs: typeof import('pdfjs-dist') = await import('pdfjs-dist');
-      const worker = await import('pdfjs-dist/build/pdf.worker.min.mjs?url');
+      const pdfjs: typeof import("pdfjs-dist") = await import("pdfjs-dist");
+      const worker = await import("pdfjs-dist/build/pdf.worker.min.mjs?url");
       pdfjs.GlobalWorkerOptions.workerSrc = (worker as { default: string }).default;
       const pdf = await pdfjs.getDocument({ data: buf }).promise;
       const out: ExtractedPage[] = [];
@@ -86,19 +108,25 @@ export default function PdfReader() {
         const page = await pdf.getPage(i);
         const tc = await page.getTextContent();
         const text = tc.items
-          .map((it) => ('str' in it ? it.str : ''))
-          .join(' ')
-          .replace(/\s+/g, ' ')
+          .map((it) => ("str" in it ? it.str : ""))
+          .join(" ")
+          .replace(/\s+/g, " ")
           .trim();
         out.push({ page: i, text });
       }
       setPages(out);
       setFileName(label);
       if (out.every((p) => !p.text)) {
-        setError('No embedded text was extractable from this PDF. It may be a scanned-image PDF (needs OCR) or protected. The original at COA remains authoritative.');
+        setError(
+          "No embedded text was extractable from this PDF. It may be a scanned-image PDF (needs OCR) or protected. The original at COA remains authoritative.",
+        );
       }
     } catch (e) {
-      setError(e instanceof Error ? `Could not read this PDF (${e.message}). Try the original file from COA instead.` : 'Could not read this PDF.');
+      setError(
+        e instanceof Error
+          ? `Could not read this PDF (${e.message}). Try the original file from COA instead.`
+          : "Could not read this PDF.",
+      );
     } finally {
       setLoading(false);
     }
@@ -107,8 +135,8 @@ export default function PdfReader() {
   async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
     if (!f) return;
-    if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') {
-      setError('Please choose a PDF file (e.g. a COA Annual Audit Report volume).');
+    if (!/\.pdf$/i.test(f.name) && f.type !== "application/pdf") {
+      setError("Please choose a PDF file (e.g. a COA Annual Audit Report volume).");
       return;
     }
     await extractFromBuffer(await f.arrayBuffer(), f.name);
@@ -118,7 +146,7 @@ export default function PdfReader() {
     ev.preventDefault();
     setUrlError(null);
     if (!/^https?:\/\//i.test(url.trim())) {
-      setUrlError('Enter a full http(s) URL to a PDF.');
+      setUrlError("Enter a full http(s) URL to a PDF.");
       return;
     }
     try {
@@ -128,7 +156,7 @@ export default function PdfReader() {
       await extractFromBuffer(buf, url.trim());
     } catch {
       setUrlError(
-        'This PDF could not be fetched from your browser (COA blocks automated fetches / CORS). Download it from the official COA repository, then open the file here instead.',
+        "This PDF could not be fetched from your browser (COA blocks automated fetches / CORS). Download it from the official COA repository, then open the file here instead.",
       );
     }
   }
@@ -156,13 +184,24 @@ export default function PdfReader() {
           <div className="space-y-4 p-5">
             <label className="flex cursor-pointer flex-col items-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center">
               <Upload className="h-8 w-8 text-slate-400" />
-              <span className="mt-2 text-sm font-bold text-navy">{loading ? 'Extracting text…' : 'Choose a COA PDF from this device'}</span>
-              <span className="mt-1 text-xs text-slate-400">e.g. a Volume I / Volume II Annual Audit Report</span>
-              <input type="file" accept="application/pdf,.pdf" className="hidden" onChange={onFile} disabled={loading} />
+              <span className="mt-2 text-sm font-bold text-navy">
+                {loading ? "Extracting text…" : "Choose a COA PDF from this device"}
+              </span>
+              <span className="mt-1 text-xs text-slate-400">
+                e.g. a Volume I / Volume II Annual Audit Report
+              </span>
+              <input
+                type="file"
+                accept="application/pdf,.pdf"
+                className="hidden"
+                onChange={onFile}
+                disabled={loading}
+              />
             </label>
             <p className="flex items-start gap-1.5 text-xs leading-relaxed text-slate-400">
               <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-              The file never leaves your device. Scanned-image PDFs have no embedded text and cannot be read this way (OCR would be needed).
+              The file never leaves your device. Scanned-image PDFs have no embedded text and cannot
+              be read this way (OCR would be needed).
             </p>
 
             <div className="border-t border-slate-100 pt-4">
@@ -175,10 +214,14 @@ export default function PdfReader() {
                     value={url}
                     onChange={(e) => setUrl(e.target.value)}
                     placeholder="https://…/report.pdf"
-                    className={cn(inputCls, 'w-full pl-9')}
+                    className={cn(inputCls, "w-full pl-9")}
                   />
                 </label>
-                <button type="submit" disabled={loading} className="shrink-0 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="shrink-0 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                >
                   Fetch
                 </button>
               </form>
@@ -202,21 +245,36 @@ export default function PdfReader() {
             <>
               <div className="grid grid-cols-3 gap-4">
                 <div className="rounded-xl border border-slate-200 bg-white p-4 text-center shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
-                  <p className="tnum font-display text-xl font-extrabold text-navy">{fmtNum(pages.length)}</p>
-                  <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">Pages</p>
+                  <p className="tnum font-display text-xl font-extrabold text-navy">
+                    {fmtNum(pages.length)}
+                  </p>
+                  <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">
+                    Pages
+                  </p>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-white p-4 text-center shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
-                  <p className="tnum font-display text-xl font-extrabold text-navy">{fmtNum(stats.words)}</p>
-                  <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">Words extracted</p>
+                  <p className="tnum font-display text-xl font-extrabold text-navy">
+                    {fmtNum(stats.words)}
+                  </p>
+                  <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">
+                    Words extracted
+                  </p>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-white p-4 text-center shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
-                  <p className="tnum font-display text-xl font-extrabold text-navy">{fmtNum(stats.chars)}</p>
-                  <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">Characters</p>
+                  <p className="tnum font-display text-xl font-extrabold text-navy">
+                    {fmtNum(stats.chars)}
+                  </p>
+                  <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">
+                    Characters
+                  </p>
                 </div>
               </div>
 
               <Card>
-                <CardHeader title={`Search within ${fileName}`} sub="Find pages mentioning audit observations, recommendations, amounts…" />
+                <CardHeader
+                  title={`Search within ${fileName}`}
+                  sub="Find pages mentioning audit observations, recommendations, amounts…"
+                />
                 <div className="border-b border-slate-100 p-4">
                   <label className="relative block">
                     <span className="sr-only">Search keywords</span>
@@ -225,7 +283,7 @@ export default function PdfReader() {
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
                       placeholder="e.g. disallowance, unliquidated, recommendation…"
-                      className={cn(inputCls, 'w-full pl-9')}
+                      className={cn(inputCls, "w-full pl-9")}
                     />
                   </label>
                   {keywordHits.length > 0 && (
@@ -246,12 +304,16 @@ export default function PdfReader() {
                 {query.trim() && (
                   <div className="max-h-[380px] overflow-y-auto scroll-thin">
                     {hits.length === 0 ? (
-                      <p className="px-5 py-4 text-sm text-slate-400">No matches for “{query}” in the extracted text.</p>
+                      <p className="px-5 py-4 text-sm text-slate-400">
+                        No matches for “{query}” in the extracted text.
+                      </p>
                     ) : (
                       <ul className="divide-y divide-slate-100">
                         {hits.map((h, i) => (
                           <li key={i} className="px-5 py-3 text-sm leading-relaxed text-slate-600">
-                            <span className="mr-2 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-bold text-navy">p.{h.page}</span>
+                            <span className="mr-2 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-bold text-navy">
+                              p.{h.page}
+                            </span>
                             {h.snippet}
                           </li>
                         ))}
@@ -262,22 +324,35 @@ export default function PdfReader() {
               </Card>
 
               <Card>
-                <CardHeader title="Extracted text by page" sub="Expand a page to read its text. Verify anything important against the original COA PDF." />
+                <CardHeader
+                  title="Extracted text by page"
+                  sub="Expand a page to read its text. Verify anything important against the original COA PDF."
+                />
                 <div className="max-h-[560px] overflow-y-auto scroll-thin">
                   {pages.map((p) => (
                     <details key={p.page} className="border-b border-slate-100 last:border-0">
                       <summary className="cursor-pointer px-5 py-3 text-sm font-bold text-navy">
                         Page {p.page}
-                        <span className="tnum ml-2 text-xs font-medium text-slate-400">{fmtNum(p.text.length)} chars</span>
+                        <span className="tnum ml-2 text-xs font-medium text-slate-400">
+                          {fmtNum(p.text.length)} chars
+                        </span>
                       </summary>
                       <p className="whitespace-pre-wrap px-5 pb-4 text-sm leading-relaxed text-slate-600">
-                        {p.text || <span className="italic text-slate-400">No embedded text on this page (likely scanned image).</span>}
+                        {p.text || (
+                          <span className="italic text-slate-400">
+                            No embedded text on this page (likely scanned image).
+                          </span>
+                        )}
                       </p>
                     </details>
                   ))}
                 </div>
                 <div className="border-t border-slate-100 px-5 py-3">
-                  <SourceReference label="User-opened COA PDF (local extraction)" meta={coaLinks.annualAuditReports} href={coaLinks.annualAuditReports} />
+                  <SourceReference
+                    label="User-opened COA PDF (local extraction)"
+                    meta={coaLinks.annualAuditReports}
+                    href={coaLinks.annualAuditReports}
+                  />
                 </div>
               </Card>
             </>

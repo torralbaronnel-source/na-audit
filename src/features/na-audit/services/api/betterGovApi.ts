@@ -2,7 +2,7 @@
    Base: https://audits.bettergov.ph/api/v1  (CORS-open, no key required)
    Docs: https://audits.bettergov.ph/docs · OpenAPI: /api/v1/openapi.json */
 
-import { buildQuery, fetchJson } from './apiClient';
+import { buildQuery, fetchJson } from "./apiClient";
 import type {
   BarangayYearRow,
   CompareData,
@@ -16,9 +16,9 @@ import type {
   RegionYearlyRow,
   SourcesData,
   YearSummary,
-} from '../../types';
+} from "../../types";
 
-export const API_BASE = 'https://audits.bettergov.ph/api/v1';
+export const API_BASE = "https://audits.bettergov.ph/api/v1";
 
 interface Envelope<T> {
   meta: Record<string, unknown>;
@@ -44,17 +44,23 @@ export async function getOverview(signal?: AbortSignal): Promise<OverviewData> {
   return r.data;
 }
 
-export async function listLgus(p: LguListParams = {}): Promise<{ items: LguSummary[]; total: number; meta: Record<string, unknown> }> {
+export async function listLgus(
+  p: LguListParams = {},
+): Promise<{ items: LguSummary[]; total: number; meta: Record<string, unknown> }> {
   const { signal, ...rest } = p;
   const r = await fetchJson<Envelope<LguSummary[]>>(
     `${API_BASE}/lgus${buildQuery({ limit: 25, ...rest })}`,
     signal,
   );
-  return { items: r.data, total: Number(r.meta['total'] ?? r.data.length), meta: r.meta };
+  return { items: r.data, total: Number(r.meta["total"] ?? r.data.length), meta: r.meta };
 }
 
-export async function getLgu(slug: string, year?: number | undefined, signal?: AbortSignal): Promise<DossierEnvelope> {
-  if (!slug) throw new Error('Pick an agency to load its dossier.');
+export async function getLgu(
+  slug: string,
+  year?: number | undefined,
+  signal?: AbortSignal,
+): Promise<DossierEnvelope> {
+  if (!slug) throw new Error("Pick an agency to load its dossier.");
   return fetchJson<DossierEnvelope>(
     `${API_BASE}/lgus/${encodeURIComponent(slug)}${buildQuery({ year })}`,
     signal,
@@ -68,7 +74,7 @@ export async function compareLgus(
   signal?: AbortSignal | undefined,
 ): Promise<CompareData> {
   const r = await fetchJson<Envelope<CompareData>>(
-    `${API_BASE}/compare${buildQuery({ slugs: slugs.join(','), metric, year })}`,
+    `${API_BASE}/compare${buildQuery({ slugs: slugs.join(","), metric, year })}`,
     signal,
   );
   return r.data;
@@ -90,16 +96,27 @@ export async function getYear(
     include_barangays?: boolean | undefined;
   } = {},
   signal?: AbortSignal | undefined,
-): Promise<{ summary: YearSummary; lgus: LguSummary[]; barangays?: BarangayYearRow[]; totalLgus?: number }> {
-  const r = await fetchJson<Envelope<{ summary: YearSummary; lgus: LguSummary[]; barangays?: BarangayYearRow[] }>>(
-    `${API_BASE}/years/${year}${buildQuery({ limit: 50, ...params })}`,
-    signal,
-  );
+): Promise<{
+  summary: YearSummary;
+  lgus: LguSummary[];
+  barangays?: BarangayYearRow[];
+  totalLgus?: number;
+}> {
+  const r = await fetchJson<
+    Envelope<{ summary: YearSummary; lgus: LguSummary[]; barangays?: BarangayYearRow[] }>
+  >(`${API_BASE}/years/${year}${buildQuery({ limit: 50, ...params })}`, signal);
   return r.data;
 }
 
 export async function getOpinions(
-  params: { opinion?: string | undefined; type?: string | undefined; region?: string | undefined; q?: string | undefined; limit?: number | undefined; offset?: number } = {},
+  params: {
+    opinion?: string | undefined;
+    type?: string | undefined;
+    region?: string | undefined;
+    q?: string | undefined;
+    limit?: number | undefined;
+    offset?: number;
+  } = {},
   signal?: AbortSignal | undefined,
 ): Promise<{
   opinionsByYear: OpinionYearRow[];
@@ -115,14 +132,13 @@ export async function getOpinions(
     }>
   >(`${API_BASE}/opinions${buildQuery({ limit: 25, ...params })}`, signal);
   const fs = r.data.findings_summary as
-    | (FindingsSummary & { by_category?: { category: string; count: number }[] })
-    | undefined;
+    (FindingsSummary & { by_category?: { category: string; count: number }[] }) | undefined;
   if (fs?.by_category && !fs.byCategory) fs.byCategory = fs.by_category;
   return {
     opinionsByYear: r.data.opinions_by_year ?? [],
     ...(fs ? { findingsSummary: fs } : {}),
     lgus: r.data.lgus ?? [],
-    totalMatching: Number(r.meta['total_matching'] ?? r.data.lgus?.length ?? 0),
+    totalMatching: Number(r.meta["total_matching"] ?? r.data.lgus?.length ?? 0),
   };
 }
 
@@ -151,13 +167,16 @@ export async function getRegion(
       yearly_by_tier?: Record<string, RegionYearlyRow[]>;
       lgus: LguSummary[];
     }>
-  >(`${API_BASE}/regions/${encodeURIComponent(code)}${buildQuery({ limit: 100, ...params })}`, signal);
+  >(
+    `${API_BASE}/regions/${encodeURIComponent(code)}${buildQuery({ limit: 100, ...params })}`,
+    signal,
+  );
   return {
     region: r.data.region,
     yearlyTotals: r.data.yearly_totals ?? [],
     yearlyByTier: r.data.yearly_by_tier ?? {},
     lgus: r.data.lgus ?? [],
-    totalMatching: Number(r.meta['total_lgus_matching'] ?? r.data.lgus?.length ?? 0),
+    totalMatching: Number(r.meta["total_lgus_matching"] ?? r.data.lgus?.length ?? 0),
   };
 }
 

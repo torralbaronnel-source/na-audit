@@ -15,6 +15,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AgenciesRouteImport } from './routes/agencies'
 import { Route as FinancialStatementsRouteImport } from './routes/financial-statements'
 import { Route as FindingsRouteImport } from './routes/findings'
+import { Route as OpinionsRouteImport } from './routes/opinions'
 import { Route as PdfReaderRouteImport } from './routes/pdf-reader'
 import { Route as RecommendationsRouteImport } from './routes/recommendations'
 import { Route as RegionsRouteImport } from './routes/regions'
@@ -55,6 +56,11 @@ const FinancialStatementsRoute = FinancialStatementsRouteImport.update({
 const FindingsRoute = FindingsRouteImport.update({
   id: '/findings',
   path: '/findings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OpinionsRoute = OpinionsRouteImport.update({
+  id: '/opinions',
+  path: '/opinions',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PdfReaderRoute = PdfReaderRouteImport.update({
@@ -120,6 +126,7 @@ export interface FileRoutesByFullPath {
   '/agencies': typeof AgenciesRoute
   '/financial-statements': typeof FinancialStatementsRoute
   '/findings': typeof FindingsRoute
+  '/opinions': typeof OpinionsRoute
   '/pdf-reader': typeof PdfReaderRoute
   '/recommendations': typeof RecommendationsRoute
   '/regions': typeof RegionsRoute
@@ -139,6 +146,7 @@ export interface FileRoutesByTo {
   '/agencies': typeof AgenciesRoute
   '/financial-statements': typeof FinancialStatementsRoute
   '/findings': typeof FindingsRoute
+  '/opinions': typeof OpinionsRoute
   '/pdf-reader': typeof PdfReaderRoute
   '/recommendations': typeof RecommendationsRoute
   '/regions': typeof RegionsRoute
@@ -159,6 +167,7 @@ export interface FileRoutesById {
   '/agencies': typeof AgenciesRoute
   '/financial-statements': typeof FinancialStatementsRoute
   '/findings': typeof FindingsRoute
+  '/opinions': typeof OpinionsRoute
   '/pdf-reader': typeof PdfReaderRoute
   '/recommendations': typeof RecommendationsRoute
   '/regions': typeof RegionsRoute
@@ -180,6 +189,7 @@ export interface FileRouteTypes {
     | '/agencies'
     | '/financial-statements'
     | '/findings'
+    | '/opinions'
     | '/pdf-reader'
     | '/recommendations'
     | '/regions'
@@ -199,6 +209,7 @@ export interface FileRouteTypes {
     | '/agencies'
     | '/financial-statements'
     | '/findings'
+    | '/opinions'
     | '/pdf-reader'
     | '/recommendations'
     | '/regions'
@@ -218,6 +229,7 @@ export interface FileRouteTypes {
     | '/agencies'
     | '/financial-statements'
     | '/findings'
+    | '/opinions'
     | '/pdf-reader'
     | '/recommendations'
     | '/regions'
@@ -238,6 +250,7 @@ export interface RootRouteChildren {
   AgenciesRoute: typeof AgenciesRoute
   FinancialStatementsRoute: typeof FinancialStatementsRoute
   FindingsRoute: typeof FindingsRoute
+  OpinionsRoute: typeof OpinionsRoute
   PdfReaderRoute: typeof PdfReaderRoute
   RecommendationsRoute: typeof RecommendationsRoute
   RegionsRoute: typeof RegionsRoute
@@ -292,6 +305,13 @@ declare module '@tanstack/react-router' {
       path: '/findings'
       fullPath: '/findings'
       preLoaderRoute: typeof FindingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/opinions': {
+      id: '/opinions'
+      path: '/opinions'
+      fullPath: '/opinions'
+      preLoaderRoute: typeof OpinionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pdf-reader': {
@@ -393,6 +413,7 @@ const rootRouteChildren: RootRouteChildren = {
   AgenciesRoute: AgenciesRoute,
   FinancialStatementsRoute: FinancialStatementsRoute,
   FindingsRoute: FindingsRoute,
+  OpinionsRoute: OpinionsRoute,
   PdfReaderRoute: PdfReaderRoute,
   RecommendationsRoute: RecommendationsRoute,
   RegionsRoute: RegionsRoute,

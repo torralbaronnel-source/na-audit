@@ -2,7 +2,7 @@
    Statements API (https://audits.bettergov.ph/docs). Fields the API does not
    publish are intentionally absent; they are never synthesised. */
 
-export type LguType = 'province' | 'city' | 'municipality';
+export type LguType = "province" | "city" | "municipality";
 
 export interface LguSummary {
   slug: string;
@@ -66,17 +66,14 @@ export interface AuditFinding {
  *  itemised findings (CY 2017–2025) but NOT recommendation implementation
  *  status — so Na-Audit never assigns one without documentation. */
 export type ImplementationStatus =
-  | 'Reported Implemented'
-  | 'Partially Implemented'
-  | 'Validated Implemented'
-  | 'Not Implemented'
-  | 'For Verification'
-  | 'Not Available in API';
+  | "Reported Implemented"
+  | "Partially Implemented"
+  | "Validated Implemented"
+  | "Not Implemented"
+  | "For Verification"
+  | "Not Available in API";
 export type EvidenceStatus =
-  | 'COA-Validated'
-  | 'Agency-Reported'
-  | 'Source Document Only'
-  | 'Not Available';
+  "COA-Validated" | "Agency-Reported" | "Source Document Only" | "Not Available";
 
 export interface LguProfile {
   slug: string;
@@ -155,7 +152,12 @@ export interface LguDossier {
     expenses_per_capita_php?: number | null | undefined;
     debt_to_assets_pct?: number | null | undefined;
     peer_benchmark_group?: string | undefined;
-    peer_benchmark?: { count?: number | undefined; medianAssetsPc?: number | undefined; medianRevPc?: number | undefined; medianDebtRatio?: number };
+    peer_benchmark?: {
+      count?: number | undefined;
+      medianAssetsPc?: number | undefined;
+      medianRevPc?: number | undefined;
+      medianDebtRatio?: number;
+    };
   };
   timeline_financials?: TimelineYear[];
   audit_opinions?: AuditOpinionYear[];
@@ -246,7 +248,11 @@ export interface YearSummary {
   province?: TierRollup;
   city?: TierRollup;
   municipality?: TierRollup;
-  barangay?: TierRollup & { parentCount?: number | undefined; totalBrgys?: number | undefined; withFs?: number };
+  barangay?: TierRollup & {
+    parentCount?: number | undefined;
+    totalBrgys?: number | undefined;
+    withFs?: number;
+  };
 }
 
 export interface FindingsSummary {
@@ -277,7 +283,10 @@ export interface OverviewData {
     topProvinces?: HighlightLgu[];
     topCities?: HighlightLgu[];
     topMunicipalities?: HighlightLgu[];
-    topPerCapita?: (HighlightLgu & { assetsPerCapita?: number | undefined; revenuePerCapita?: number })[];
+    topPerCapita?: (HighlightLgu & {
+      assetsPerCapita?: number | undefined;
+      revenuePerCapita?: number;
+    })[];
   };
 }
 
@@ -302,7 +311,7 @@ export interface OpinionYearRow {
   Qualified?: number | undefined;
   Adverse?: number | undefined;
   Disclaimer?: number | undefined;
-  'Not Audited'?: number;
+  "Not Audited"?: number;
 }
 
 export interface RegionMeta {
@@ -336,7 +345,17 @@ export interface SourcesData {
   years_covered?: number[] | undefined;
   entity_count?: number | undefined;
   r2_origin?: string | undefined;
-  accounting_eras?: { era: string; standard: string; source: string; unit: string; notes: string }[];
+  accounting_eras?: {
+    era: string;
+    standard: string;
+    source: string;
+    unit: string;
+    notes: string;
+  }[];
   psgc_enrichment?: Record<string, string>;
-  r2_archives?: { sqlite_database?: string | undefined; csv_exports?: string[] | undefined; manifests?: string[] };
+  r2_archives?: {
+    sqlite_database?: string | undefined;
+    csv_exports?: string[] | undefined;
+    manifests?: string[];
+  };
 }

@@ -23,6 +23,7 @@ describe("App routing", () => {
     ["/regions", "/regions"],
     ["/regions/NCR", "/regions_/$code"],
     ["/pdf-reader", "/pdf-reader"],
+    ["/opinions", "/opinions"],
     ["/reports", "/reports"],
     ["/reports/2025", "/reports_/$year"],
     ["/findings", "/findings"],

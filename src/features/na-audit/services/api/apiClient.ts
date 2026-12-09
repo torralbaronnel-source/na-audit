@@ -21,11 +21,14 @@ export async function fetchJson<T>(
 
   let res: Response;
   try {
-    res = await fetch(url, { ...(signal ? { signal } : {}), headers: { Accept: 'application/json' } });
+    res = await fetch(url, {
+      ...(signal ? { signal } : {}),
+      headers: { Accept: "application/json" },
+    });
   } catch (e) {
-    if (e instanceof DOMException && e.name === 'AbortError') throw e;
+    if (e instanceof DOMException && e.name === "AbortError") throw e;
     throw new ApiError(
-      'Could not reach the data source from your browser (network or CORS restriction). Open the original source instead — see Sources & Methodology.',
+      "Could not reach the data source from your browser (network or CORS restriction). Open the original source instead — see Sources & Methodology.",
     );
   }
   if (!res.ok) throw new ApiError(`Source returned HTTP ${res.status}.`, res.status);
@@ -34,7 +37,7 @@ export async function fetchJson<T>(
   try {
     parsed = JSON.parse(text) as T;
   } catch {
-    throw new ApiError('Source returned a malformed (non-JSON) response.');
+    throw new ApiError("Source returned a malformed (non-JSON) response.");
   }
   if (opts.cache !== false) cache.set(key, parsed);
   return parsed;
@@ -44,11 +47,13 @@ export function clearApiCache() {
   cache.clear();
 }
 
-export function buildQuery(params: Record<string, string | number | boolean | undefined | null>): string {
+export function buildQuery(
+  params: Record<string, string | number | boolean | undefined | null>,
+): string {
   const qs = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) {
-    if (v !== undefined && v !== null && v !== '') qs.set(k, String(v));
+    if (v !== undefined && v !== null && v !== "") qs.set(k, String(v));
   }
   const s = qs.toString();
-  return s ? `?${s}` : '';
+  return s ? `?${s}` : "";
 }

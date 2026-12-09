@@ -1,18 +1,19 @@
-import { createFileRoute } from '@tanstack/react-router';
-import Page from '@/features/na-audit/views/RegionDetail';
+import { createFileRoute } from "@tanstack/react-router";
+import Page from "@/features/na-audit/views/RegionDetail";
 
-export const Route = createFileRoute('/regions_/$code')({
+export const Route = createFileRoute("/regions_/$code")({
   head: ({ params }) => {
-    const title = 'Region ' + params.code + ' | Na-Audit';
-    const description = 'Regional LGU financial trend, tier breakdown and roster from COA Annual Financial Reports via BetterGov.';
+    const title = "Region " + params.code + " | Na-Audit";
+    const description =
+      "Regional LGU financial trend, tier breakdown and roster from COA Annual Financial Reports via BetterGov.";
     return {
       meta: [
         { title },
-        { name: 'description', content: description },
-        { property: 'og:title', content: title },
-        { property: 'og:description', content: description },
-        { property: 'og:type', content: 'website' },
-        { name: 'twitter:card', content: 'summary_large_image' },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
       ],
     };
   },

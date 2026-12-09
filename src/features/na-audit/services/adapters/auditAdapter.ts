@@ -2,7 +2,7 @@
    Na-Audit records. Nothing is invented — fields absent from the source
    (e.g. recommendation implementation status) stay absent / "Not Available". */
 
-import type { AuditFinding, DossierEnvelope, LguDossier, AuditFindingRaw } from '../../types';
+import type { AuditFinding, DossierEnvelope, LguDossier, AuditFindingRaw } from "../../types";
 
 export function flattenFindings(env: DossierEnvelope): AuditFinding[] {
   const d = env?.data as LguDossier | undefined;
@@ -31,10 +31,10 @@ export function flattenFindings(env: DossierEnvelope): AuditFinding[] {
   return out.sort((a, b) => b.fy - a.fy || (b.amount ?? 0) - (a.amount ?? 0));
 }
 
-export function agencyDisplayName(p: LguDossier['profile']): string {
+export function agencyDisplayName(p: LguDossier["profile"]): string {
   const base = p.name;
-  if (p.type === 'province') return `Province of ${base}`;
-  if (p.type === 'city') return `${base} City`;
+  if (p.type === "province") return `Province of ${base}`;
+  if (p.type === "city") return `${base} City`;
   return base;
 }
 
@@ -82,4 +82,4 @@ export function findRecurrences(findings: AuditFinding[]): RecurrenceGroup[] {
 }
 
 export const RECOMMENDATION_NOTE =
-  'The BetterGov API publishes COA audit opinions and itemised findings (CY 2017–2025) but does not publish recommendation implementation status. Na-Audit therefore reports implementation as “Not Available in API” rather than guessing.';
+  "The BetterGov API publishes COA audit opinions and itemised findings (CY 2017–2025) but does not publish recommendation implementation status. Na-Audit therefore reports implementation as “Not Available in API” rather than guessing.";

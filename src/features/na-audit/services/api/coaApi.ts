@@ -5,7 +5,7 @@
    Audit Reports repository, and (2) structured data republished through the
    documented BetterGov API, which is derived from COA AFR volumes. */
 
-import { GOV_SOURCES } from './governmentSources';
+import { GOV_SOURCES } from "./governmentSources";
 
 export const coaLinks = {
   home: GOV_SOURCES.coa.url,
@@ -13,4 +13,4 @@ export const coaLinks = {
 };
 
 export const COA_NOTE =
-  'COA does not offer a browser-accessible API. Na-Audit links directly to the official COA repository and uses the BetterGov API (built from COA volumes) for structured, sourced data. No scraping, no proxy.';
+  "COA does not offer a browser-accessible API. Na-Audit links directly to the official COA repository and uses the BetterGov API (built from COA volumes) for structured, sourced data. No scraping, no proxy.";

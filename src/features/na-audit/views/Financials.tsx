@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Link } from '../lib/navigation';
+import { useMemo, useState } from "react";
+import { Link } from "../lib/navigation";
 import {
   CartesianGrid,
   Legend,
@@ -9,47 +9,92 @@ import {
   Tooltip,
   XAxis,
   YAxis,
-} from 'recharts';
-import { X } from 'lucide-react';
-import { useApi } from '../hooks/useApi';
-import { compareLgus, getOverview, listLgus } from '../services/api/betterGovApi';
-import AgencyPicker from '../components/AgencyPicker';
-import type { LguSummary } from '../types';
-import { Card, CardHeader, EmptyState, ErrorState, FilterSelect, LoadingSkeleton, OpinionBadge, PageHeader, SourceReference, tdCls, tdNumCls, thCls, thNumCls } from '../components/ui';
-import { ChartShell } from '../components/Layout';
-import { fmtAxisB, fmtNum, fmtPhp, fmtPhpShort } from '../lib/format';
+} from "recharts";
+import { X } from "lucide-react";
+import { useApi } from "../hooks/useApi";
+import { compareLgus, getOverview, listLgus } from "../services/api/betterGovApi";
+import AgencyPicker from "../components/AgencyPicker";
+import type { LguSummary } from "../types";
+import {
+  Card,
+  CardHeader,
+  EmptyState,
+  ErrorState,
+  FilterSelect,
+  LoadingSkeleton,
+  OpinionBadge,
+  PageHeader,
+  SourceReference,
+  tdCls,
+  tdNumCls,
+  thCls,
+  thNumCls,
+} from "../components/ui";
+import { ChartShell } from "../components/Layout";
+import { fmtAxisB, fmtNum, fmtPhp, fmtPhpShort } from "../lib/format";
 
 const METRICS = [
-  { value: 'assets', label: 'Total assets' },
-  { value: 'revenue', label: 'Total revenue' },
-  { value: 'expenses', label: 'Total expenses' },
-  { value: 'equity', label: 'Government equity' },
-  { value: 'surplus', label: 'Surplus / (deficit)' },
-  { value: 'assets_per_capita', label: 'Assets per capita' },
-  { value: 'revenue_per_capita', label: 'Revenue per capita' },
+  { value: "assets", label: "Total assets" },
+  { value: "revenue", label: "Total revenue" },
+  { value: "expenses", label: "Total expenses" },
+  { value: "equity", label: "Government equity" },
+  { value: "surplus", label: "Surplus / (deficit)" },
+  { value: "assets_per_capita", label: "Assets per capita" },
+  { value: "revenue_per_capita", label: "Revenue per capita" },
 ];
-const COLORS = ['#1d4ed8', '#d4a843', '#15803d', '#7c3aed', '#dc2626'];
+const COLORS = ["#1d4ed8", "#d4a843", "#15803d", "#7c3aed", "#dc2626"];
 const YEARS = Array.from({ length: 24 }, (_, i) => 2025 - i);
 
 export default function Financials() {
   const [picked, setPicked] = useState<LguSummary[]>([
-    { slug: 'city-quezon-city', name: 'Quezon City', type: 'city', province: null, region: 'NCR', latest_year: 2025, latest_assets_php: null, latest_revenue_php: null, latest_opinion: 'Unmodified', latest_findings_count: 0, years_reported: 24, income_class: 'Special', population_ref: 3084270 },
-    { slug: 'city-makati', name: 'Makati', type: 'city', province: null, region: 'NCR', latest_year: 2025, latest_assets_php: null, latest_revenue_php: null, latest_opinion: 'Unmodified', latest_findings_count: null, years_reported: 24, income_class: '1st', population_ref: 309770 },
+    {
+      slug: "city-quezon-city",
+      name: "Quezon City",
+      type: "city",
+      province: null,
+      region: "NCR",
+      latest_year: 2025,
+      latest_assets_php: null,
+      latest_revenue_php: null,
+      latest_opinion: "Unmodified",
+      latest_findings_count: 0,
+      years_reported: 24,
+      income_class: "Special",
+      population_ref: 3084270,
+    },
+    {
+      slug: "city-makati",
+      name: "Makati",
+      type: "city",
+      province: null,
+      region: "NCR",
+      latest_year: 2025,
+      latest_assets_php: null,
+      latest_revenue_php: null,
+      latest_opinion: "Unmodified",
+      latest_findings_count: null,
+      years_reported: 24,
+      income_class: "1st",
+      population_ref: 309770,
+    },
   ]);
-  const [metric, setMetric] = useState('assets');
-  const [year, setYear] = useState('2025');
+  const [metric, setMetric] = useState("assets");
+  const [year, setYear] = useState("2025");
   const [pickerValue, setPickerValue] = useState<LguSummary | null>(null);
 
   const slugs = picked.map((p) => p.slug);
   const compare = useApi(
-    (s) => (slugs.length >= 2 ? compareLgus(slugs, metric, Number(year), s) : Promise.reject(new Error('Pick at least two LGUs to compare.'))),
-    [slugs.join(','), metric, year],
+    (s) =>
+      slugs.length >= 2
+        ? compareLgus(slugs, metric, Number(year), s)
+        : Promise.reject(new Error("Pick at least two LGUs to compare.")),
+    [slugs.join(","), metric, year],
   );
 
   const series = useMemo(() => {
     const rows = compare.data?.series_by_year ?? [];
     return rows.map((r) => {
-      const row: Record<string, number | string | null> = { year: r['year'] ?? '' };
+      const row: Record<string, number | string | null> = { year: r["year"] ?? "" };
       for (const p of picked) row[p.slug] = (r[p.slug] as number) ?? null;
       return row;
     });
@@ -57,12 +102,14 @@ export default function Financials() {
 
   function addPicked(lgu: LguSummary | null) {
     if (!lgu) return;
-    setPicked((prev) => (prev.some((p) => p.slug === lgu.slug) || prev.length >= 5 ? prev : [...prev, lgu]));
+    setPicked((prev) =>
+      prev.some((p) => p.slug === lgu.slug) || prev.length >= 5 ? prev : [...prev, lgu],
+    );
     setPickerValue(null);
   }
 
   // Industry-standard leaderboard (largest by assets) via live directory endpoint.
-  const leaders = useApi((s) => listLgus({ sort: 'assets', order: 'desc', limit: 8, signal: s }));
+  const leaders = useApi((s) => listLgus({ sort: "assets", order: "desc", limit: 8, signal: s }));
 
   // Peer-group medians from the national overview (context for comparisons).
   const overview = useApi((s) => getOverview(s));
@@ -79,7 +126,10 @@ export default function Financials() {
       />
 
       <Card className="mb-5">
-        <CardHeader title="Compare LGUs (2–5)" sub="Series and snapshots load live from the BetterGov /compare endpoint" />
+        <CardHeader
+          title="Compare LGUs (2–5)"
+          sub="Series and snapshots load live from the BetterGov /compare endpoint"
+        />
         <div className="grid gap-4 p-5 lg:grid-cols-3">
           <div>
             <AgencyPicker value={pickerValue} onChange={addPicked} label="Add an LGU to compare" />
@@ -95,8 +145,18 @@ export default function Financials() {
         </div>
         <div className="flex flex-wrap gap-2 border-t border-slate-100 px-5 py-3">
           {picked.map((p, i) => (
-            <span key={p.slug} className="inline-flex items-center gap-1.5 rounded-full pl-3 pr-1.5 py-1 text-xs font-bold" style={{ background: `${COLORS[i % COLORS.length]}14`, color: COLORS[i % COLORS.length] }}>
-              <span className="h-2 w-2 rounded-full" style={{ background: COLORS[i % COLORS.length] }} />
+            <span
+              key={p.slug}
+              className="inline-flex items-center gap-1.5 rounded-full pl-3 pr-1.5 py-1 text-xs font-bold"
+              style={{
+                background: `${COLORS[i % COLORS.length]}14`,
+                color: COLORS[i % COLORS.length],
+              }}
+            >
+              <span
+                className="h-2 w-2 rounded-full"
+                style={{ background: COLORS[i % COLORS.length] }}
+              />
               {p.name}
               <button
                 aria-label={`Remove ${p.name}`}
@@ -111,7 +171,10 @@ export default function Financials() {
       </Card>
 
       {picked.length < 2 ? (
-        <EmptyState title="Pick at least two LGUs" message="The compare endpoint needs 2–5 agencies. Add one more above — comparisons use real published figures only." />
+        <EmptyState
+          title="Pick at least two LGUs"
+          message="The compare endpoint needs 2–5 agencies. Add one more above — comparisons use real published figures only."
+        />
       ) : compare.loading ? (
         <LoadingSkeleton rows={6} />
       ) : compare.error ? (
@@ -122,16 +185,31 @@ export default function Financials() {
             <CardHeader
               title={`${METRICS.find((m) => m.value === metric)?.label} — CY 2002–2025`}
               sub="Exact pesos as normalised by BetterGov from COA volumes"
-              right={<SourceReference label="BetterGov /compare" href="https://audits.bettergov.ph/docs" meta={`metric=${metric} · year=${year}`} />}
+              right={
+                <SourceReference
+                  label="BetterGov /compare"
+                  href="https://audits.bettergov.ph/docs"
+                  meta={`metric=${metric} · year=${year}`}
+                />
+              }
             />
             <ChartShell>
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={series} margin={{ top: 8, right: 12, bottom: 0, left: 4 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                  <XAxis dataKey="year" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
+                  <XAxis
+                    dataKey="year"
+                    tick={{ fontSize: 11, fill: "#64748b" }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
                   <YAxis
-                    tickFormatter={(v: number) => (metric.includes('per_capita') ? `₱${Math.round(v).toLocaleString()}` : fmtAxisB(v / 1e9))}
-                    tick={{ fontSize: 11, fill: '#64748b' }}
+                    tickFormatter={(v: number) =>
+                      metric.includes("per_capita")
+                        ? `₱${Math.round(v).toLocaleString()}`
+                        : fmtAxisB(v / 1e9)
+                    }
+                    tick={{ fontSize: 11, fill: "#64748b" }}
                     axisLine={false}
                     tickLine={false}
                     width={76}
@@ -143,9 +221,23 @@ export default function Financials() {
                     }}
                     labelFormatter={(y) => `CY ${y}`}
                   />
-                  <Legend wrapperStyle={{ fontSize: 12 }} formatter={(value: string) => picked.find((p) => p.slug === value)?.name ?? value} />
+                  <Legend
+                    wrapperStyle={{ fontSize: 12 }}
+                    formatter={(value: string) =>
+                      picked.find((p) => p.slug === value)?.name ?? value
+                    }
+                  />
                   {picked.map((p, i) => (
-                    <Line key={p.slug} type="monotone" dataKey={p.slug} name={p.slug} stroke={COLORS[i % COLORS.length]} strokeWidth={2.5} dot={false} connectNulls />
+                    <Line
+                      key={p.slug}
+                      type="monotone"
+                      dataKey={p.slug}
+                      name={p.slug}
+                      stroke={COLORS[i % COLORS.length]}
+                      strokeWidth={2.5}
+                      dot={false}
+                      connectNulls
+                    />
                   ))}
                 </LineChart>
               </ResponsiveContainer>
@@ -153,7 +245,10 @@ export default function Financials() {
           </Card>
 
           <Card>
-            <CardHeader title={`Snapshot — CY ${year}`} sub="Reference-year figures from the compare summaries" />
+            <CardHeader
+              title={`Snapshot — CY ${year}`}
+              sub="Reference-year figures from the compare summaries"
+            />
             <div className="scroll-thin overflow-x-auto">
               <table className="w-full min-w-[820px] text-left text-sm">
                 <thead>
@@ -170,14 +265,23 @@ export default function Financials() {
                   {compare.data.summaries.map((s) => (
                     <tr key={s.slug} className="hover:bg-slate-50">
                       <td className="px-5 py-3">
-                        <Link to={`/agencies/${s.slug}`} className="font-semibold text-navy hover:text-brand">{s.name}</Link>
-                        <span className="block text-xs text-slate-400">{s.region} · {s.income_class} class</span>
+                        <Link
+                          to={`/agencies/${s.slug}`}
+                          className="font-semibold text-navy hover:text-brand"
+                        >
+                          {s.name}
+                        </Link>
+                        <span className="block text-xs text-slate-400">
+                          {s.region} · {s.income_class} class
+                        </span>
                       </td>
                       <td className="tnum px-5 py-3">{fmtPhpShort(s.assets_php)}</td>
                       <td className="tnum px-5 py-3">{fmtPhpShort(s.revenue_php)}</td>
                       <td className="tnum px-5 py-3">{fmtPhpShort(s.expenses_php)}</td>
                       <td className="tnum px-5 py-3">{fmtPhpShort(s.surplus_php)}</td>
-                      <td className="px-5 py-3"><OpinionBadge opinion={s.latest_opinion} /></td>
+                      <td className="px-5 py-3">
+                        <OpinionBadge opinion={s.latest_opinion} />
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -188,9 +292,20 @@ export default function Financials() {
       ) : null}
 
       <Card className="mt-5">
-        <CardHeader title="Largest LGUs by total assets" sub="Live directory ranking · latest published year" />
-        {leaders.loading && <div className="p-5"><LoadingSkeleton rows={4} /></div>}
-        {leaders.error && <div className="p-5"><ErrorState message={leaders.error} onRetry={leaders.reload} /></div>}
+        <CardHeader
+          title="Largest LGUs by total assets"
+          sub="Live directory ranking · latest published year"
+        />
+        {leaders.loading && (
+          <div className="p-5">
+            <LoadingSkeleton rows={4} />
+          </div>
+        )}
+        {leaders.error && (
+          <div className="p-5">
+            <ErrorState message={leaders.error} onRetry={leaders.reload} />
+          </div>
+        )}
         {leaders.data && (
           <div className="scroll-thin overflow-x-auto">
             <table className="w-full min-w-[760px] text-left text-sm">
@@ -208,13 +323,24 @@ export default function Financials() {
                   <tr key={l.slug} className="hover:bg-slate-50">
                     <td className="px-5 py-3">
                       <span className="tnum mr-2 text-slate-400">{i + 1}</span>
-                      <Link to={`/agencies/${l.slug}`} className="font-semibold text-navy hover:text-brand">{l.name}</Link>
-                      <span className="block text-xs text-slate-400">{l.region} · {l.type}</span>
+                      <Link
+                        to={`/agencies/${l.slug}`}
+                        className="font-semibold text-navy hover:text-brand"
+                      >
+                        {l.name}
+                      </Link>
+                      <span className="block text-xs text-slate-400">
+                        {l.region} · {l.type}
+                      </span>
                     </td>
-                    <td className="tnum px-5 py-3 font-semibold text-navy">{fmtPhpShort(l.latest_assets_php)}</td>
+                    <td className="tnum px-5 py-3 font-semibold text-navy">
+                      {fmtPhpShort(l.latest_assets_php)}
+                    </td>
                     <td className="tnum px-5 py-3">{fmtPhpShort(l.latest_revenue_php)}</td>
                     <td className="tnum px-5 py-3">{fmtNum(l.population_ref)}</td>
-                    <td className="px-5 py-3"><OpinionBadge opinion={l.latest_opinion} /></td>
+                    <td className="px-5 py-3">
+                      <OpinionBadge opinion={l.latest_opinion} />
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -227,11 +353,22 @@ export default function Financials() {
         <CardHeader
           title="Peer-group medians (context)"
           sub="Median assets/revenue per capita and debt ratio by LGU tier & income class · Source: BetterGov /overview"
-          right={<SourceReference label="BetterGov overview peer benchmarks" href="https://audits.bettergov.ph/docs" />}
+          right={
+            <SourceReference
+              label="BetterGov overview peer benchmarks"
+              href="https://audits.bettergov.ph/docs"
+            />
+          }
         />
-        {overview.loading && <div className="p-5"><LoadingSkeleton rows={4} /></div>}
+        {overview.loading && (
+          <div className="p-5">
+            <LoadingSkeleton rows={4} />
+          </div>
+        )}
         {overview.error && !overview.loading && (
-          <div className="p-5 text-sm text-slate-400">Peer medians unavailable right now — the live API did not return them.</div>
+          <div className="p-5 text-sm text-slate-400">
+            Peer medians unavailable right now — the live API did not return them.
+          </div>
         )}
         {peerRows.length > 0 && (
           <div className="scroll-thin max-h-[420px] overflow-auto">
@@ -247,7 +384,7 @@ export default function Financials() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {peerRows.map((r) => {
-                  const [tier, cls] = r.group.split(':');
+                  const [tier, cls] = r.group.split(":");
                   return (
                     <tr key={r.group}>
                       <td className={tdCls}>
@@ -257,7 +394,9 @@ export default function Financials() {
                       <td className={tdNumCls}>{fmtNum(r.count)}</td>
                       <td className={tdNumCls}>{fmtPhp(r.medianAssetsPc)}</td>
                       <td className={tdNumCls}>{fmtPhp(r.medianRevPc)}</td>
-                      <td className={tdNumCls}>{r.medianDebtRatio != null ? `${r.medianDebtRatio.toFixed(2)}%` : '—'}</td>
+                      <td className={tdNumCls}>
+                        {r.medianDebtRatio != null ? `${r.medianDebtRatio.toFixed(2)}%` : "—"}
+                      </td>
                     </tr>
                   );
                 })}
