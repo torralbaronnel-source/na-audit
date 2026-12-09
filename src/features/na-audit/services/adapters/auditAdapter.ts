@@ -5,7 +5,9 @@
 import type { AuditFinding, DossierEnvelope, LguDossier, AuditFindingRaw } from '../../types';
 
 export function flattenFindings(env: DossierEnvelope): AuditFinding[] {
-  const d = env.data;
+  const d = env?.data as LguDossier | undefined;
+  // Guards empty-slug / list-envelope responses (no agency loaded yet).
+  if (!d?.profile?.slug) return [];
   const slug = d.profile.slug;
   const agencyName = agencyDisplayName(d.profile);
   const out: AuditFinding[] = [];
