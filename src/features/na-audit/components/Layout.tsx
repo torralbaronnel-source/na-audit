@@ -8,6 +8,7 @@ import {
   ChevronDown,
   FileText,
   GitBranch,
+  Github,
   Info,
   LayoutDashboard,
   ListChecks,
@@ -376,6 +377,28 @@ export default function Layout() {
             findings CY 2017–2025 · Financial figures in exact Philippine pesos. Mistakes are possible in
             any republication — always verify against the original COA volume.
           </p>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+            <a
+              href="https://github.com/torralbaronnel-source/na-audit"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-bold text-navy"
+            >
+              <Github className="h-4 w-4" />
+              torralbaronnel-source/na-audit
+            </a>
+            <p className="text-xs text-slate-500">
+              Maintained by{' '}
+              <a
+                href="https://github.com/torralbaronnel-source"
+                target="_blank"
+                rel="noreferrer"
+                className="font-bold text-brand hover:underline"
+              >
+                torralbaronnel
+              </a>
+            </p>
+          </div>
         </div>
       </footer>
     </div>
