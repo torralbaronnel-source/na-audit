@@ -4,7 +4,7 @@ import { ArrowDownWideNarrow, ChevronLeft, ChevronRight, ExternalLink, Search } 
 import { useApi } from '../hooks/useApi';
 import { listLgus } from '../services/api/betterGovApi';
 import { coaLinks } from '../services/api/coaApi';
-import { Card, EmptyState, ErrorState, FilterSelect, LoadingSkeleton, OpinionBadge, PageHeader, SourceReference, inputCls } from '../components/ui';
+import { Card, EmptyState, ErrorState, FilterSelect, LoadingSkeleton, OpinionBadge, PageHeader, SourceReference, inputCls, tdCls, tdNumCls, thCls, thNumCls } from '../components/ui';
 import { fmtNum, fmtPhpShort, titleCaseType } from '../lib/format';
 import { cn } from '../lib/cn';
 
@@ -172,43 +172,51 @@ export default function Agencies() {
             Showing <span className="font-bold text-navy">{showing}</span> · Latest fiscal year CY 2025 unless noted ·{' '}
             <SourceReference label="BetterGov directory" href="https://audits.bettergov.ph/docs" meta="COA AFR 2002–2025 · PSA PSGC Q2 2024" />
           </p>
-          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-            {state.data.items.map((l) => (
-              <Link
-                key={l.slug}
-                to={`/agencies/${l.slug}`}
-                className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:border-brand/40 hover:shadow-md"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="font-display truncate text-[15px] font-bold text-navy group-hover:text-brand">
-                      {l.name}
-                      {l.province ? <span className="font-medium text-slate-500"> · {l.province}</span> : null}
-                    </p>
-                    <p className="mt-0.5 text-xs text-slate-400">
-                      {titleCaseType(l.type)} · {l.region} · {l.income_class ? `${l.income_class} class` : 'Class n/a'}
-                      {l.years_reported ? ` · ${fmtNum(l.years_reported)} yrs reported` : ''}
-                    </p>
-                  </div>
-                  <OpinionBadge opinion={l.latest_opinion} />
-                </div>
-                <dl className="tnum mt-4 grid grid-cols-3 gap-2 text-center">
-                  <div className="rounded-lg bg-slate-50 px-2 py-2">
-                    <dt className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Assets</dt>
-                    <dd className="mt-0.5 text-sm font-bold text-navy">{fmtPhpShort(l.latest_assets_php)}</dd>
-                  </div>
-                  <div className="rounded-lg bg-slate-50 px-2 py-2">
-                    <dt className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Revenue</dt>
-                    <dd className="mt-0.5 text-sm font-bold text-navy">{fmtPhpShort(l.latest_revenue_php)}</dd>
-                  </div>
-                  <div className="rounded-lg bg-slate-50 px-2 py-2">
-                    <dt className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Findings</dt>
-                    <dd className="mt-0.5 text-sm font-bold text-navy">{l.latest_findings_count ?? '—'}</dd>
-                  </div>
-                </dl>
-              </Link>
-            ))}
-          </div>
+          <Card className="overflow-hidden">
+            <div className="scroll-thin max-h-[640px] overflow-auto">
+              <table className="data-table w-full min-w-[980px] border-collapse text-left">
+                <thead>
+                  <tr>
+                    <th className={thCls}>Agency / LGU</th>
+                    <th className={thCls}>Type · Region</th>
+                    <th className={thCls}>Income class</th>
+                    <th className={thNumCls}>Assets</th>
+                    <th className={thNumCls}>Revenue</th>
+                    <th className={thNumCls}>Surplus</th>
+                    <th className={thCls}>Latest opinion</th>
+                    <th className={thNumCls}>Findings</th>
+                    <th className={thNumCls}>Years</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {state.data.items.map((l) => (
+                    <tr key={l.slug} className="[&>td:first-child]:border-l-2 [&>td:first-child]:border-l-transparent">
+                      <td className={tdCls}>
+                        <Link to={`/agencies/${l.slug}`} className="font-display text-sm font-bold text-navy">
+                          {l.name}
+                          {l.province ? <span className="font-medium text-slate-400"> · {l.province}</span> : null}
+                        </Link>
+                      </td>
+                      <td className={tdCls}>
+                        {titleCaseType(l.type)} · <span className="font-semibold text-slate-500">{l.region}</span>
+                      </td>
+                      <td className={tdCls}>{l.income_class ? `${l.income_class} class` : '—'}</td>
+                      <td className={cn(tdNumCls, 'font-bold text-navy')}>{fmtPhpShort(l.latest_assets_php)}</td>
+                      <td className={tdNumCls}>{fmtPhpShort(l.latest_revenue_php)}</td>
+                      <td className={tdNumCls}>{fmtPhpShort(l.latest_surplus_php)}</td>
+                      <td className={tdCls}>
+                        <OpinionBadge opinion={l.latest_opinion} />
+                      </td>
+                      <td className={cn(tdNumCls, (l.latest_findings_count ?? 0) > 0 && 'font-bold text-red-600')}>
+                        {l.latest_findings_count ?? '—'}
+                      </td>
+                      <td className={tdNumCls}>{fmtNum(l.years_reported)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
 
           <div className="mt-6 flex items-center justify-between">
             <p className="text-xs text-slate-500">Page {page} of {fmtNum(totalPages)}</p>

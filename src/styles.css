@@ -179,3 +179,8 @@ html { scroll-behavior: smooth; }
   html { scroll-behavior: auto; }
   .fade-up { animation: none; }
 }
+
+/* Na-Audit polish */
+::selection { background: oklch(0.75 0.125 85 / 0.35); }
+:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; border-radius: 4px; }
+.data-table thead th { position: sticky; top: 0; z-index: 1; }

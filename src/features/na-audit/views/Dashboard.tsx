@@ -12,11 +12,11 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { ArrowRight, BookOpen, Building2, ExternalLink, FileSearch, Landmark, TriangleAlert } from 'lucide-react';
+import { ArrowRight, BookOpen, Building2, ExternalLink, FileSearch, Landmark, Search, TriangleAlert } from 'lucide-react';
 import { useApi } from '../hooks/useApi';
 import { getOpinions, getOverview } from '../services/api/betterGovApi';
 import { coaLinks } from '../services/api/coaApi';
-import { Card, CardHeader, EmptyState, ErrorState, LoadingSkeleton, OpinionBadge, PageHeader, SourceReference, StatCard } from '../components/ui';
+import { Card, CardHeader, EmptyState, ErrorState, LoadingSkeleton, OpinionBadge, SourceReference, StatCard } from '../components/ui';
 import { ChartShell } from '../components/Layout';
 import { fmtAxisB, fmtNum, fmtPhpShort } from '../lib/format';
 import { agencyDisplayName } from '../services/adapters/auditAdapter';
@@ -30,15 +30,19 @@ function TopList({ title, items, metric }: { title: string; items?: HighlightLgu
     <Card>
       <CardHeader title={title} sub="Latest fiscal year (CY 2025) · BetterGov API" />
       <ul className="divide-y divide-slate-100">
-        {items.slice(0, 5).map((x) => (
+        {items.slice(0, 5).map((x, i) => (
           <li key={x.slug}>
-            <Link to={`/agencies/${x.slug}`} className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-slate-50">
-              <span className="min-w-0">
+            <Link to={`/agencies/${x.slug}`} className="flex items-center gap-3 px-5 py-3">
+              <span className="tnum grid h-6 w-6 shrink-0 place-items-center rounded-md bg-slate-100 text-[11px] font-extrabold text-slate-500">
+                {i + 1}
+              </span>
+              <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold text-navy">{x.name}</span>
                 <span className="block text-xs text-slate-400">
                   {[x.region, x.incomeClass && `${x.incomeClass} class`].filter(Boolean).join(' · ')}
                 </span>
               </span>
+              {x.opinion && <OpinionBadge opinion={x.opinion} />}
               <span className="tnum shrink-0 text-sm font-bold text-slate-700">{fmtPhpShort(metric(x))}</span>
             </Link>
           </li>
@@ -68,22 +72,76 @@ export default function Dashboard() {
   const fs = d?.findingsSummary;
   const latestOpinion = d?.opinionsByYear?.[d.opinionsByYear.length - 1];
 
+  const opinionSegments = latestOpinion
+    ? [
+        { label: 'Unmodified', value: latestOpinion.Unmodified ?? 0, color: '#15803d' },
+        { label: 'Qualified', value: latestOpinion.Qualified ?? 0, color: '#d97706' },
+        { label: 'Adverse / Disclaimer', value: (latestOpinion.Adverse ?? 0) + (latestOpinion.Disclaimer ?? 0), color: '#dc2626' },
+        { label: 'Not Audited', value: latestOpinion['Not Audited'] ?? 0, color: '#94a3b8' },
+      ]
+    : [];
+
   return (
     <div>
-      <PageHeader
-        eyebrow="Na-Audit · Public Dashboard"
-        title="Na-audit na. Naaksyunan na ba?"
-        description="A national overview built only from published COA data (via the BetterGov.ph API): LGU financial statements CY 2002–2025, audit opinions, and 36,921 itemised findings CY 2017–2025. Where the API does not publish a metric, Na-Audit says so — it never shows a fabricated zero."
-      >
-        <a
-          href={coaLinks.annualAuditReports}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-4 py-2 text-sm font-semibold text-white hover:bg-navy-900"
-        >
-          <BookOpen className="h-4 w-4" /> Official COA reports <ExternalLink className="h-3.5 w-3.5 opacity-70" />
-        </a>
-      </PageHeader>
+      {/* Hero — BetterGov-style mission band with global agency search */}
+      <section className="fade-up relative mb-5 overflow-hidden rounded-2xl bg-navy px-5 py-7 shadow-[0_8px_30px_rgba(23,37,84,0.25)] sm:px-8 sm:py-9">
+        <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand via-gold to-gold" aria-hidden="true" />
+        <div className="flex items-center gap-6">
+          <div className="min-w-0 flex-1">
+            <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-gold">
+              <span className="h-[3px] w-7 rounded-full bg-gold" aria-hidden="true" />
+              Na-Audit · Public Dashboard
+            </p>
+            <h1 className="font-display mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+              Na-audit na. <span className="text-gold">Naaksyunan na ba?</span>
+            </h1>
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300">
+              A national overview built only from published COA data (via the BetterGov.ph API): LGU financial
+              statements CY 2002–2025, audit opinions, and 36,921 itemised findings CY 2017–2025. Where the API
+              does not publish a metric, Na-Audit says so — it never shows a fabricated zero.
+            </p>
+            <form action="/agencies" method="get" className="mt-5 flex max-w-xl gap-2" role="search">
+              <label className="relative flex-1">
+                <span className="sr-only">Search agencies and LGUs</span>
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-slate-400" />
+                <input
+                  name="q"
+                  placeholder="Search a province, city or municipality…"
+                  className="w-full rounded-xl border border-white/20 bg-white py-3 pl-10 pr-3 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:ring-2 focus:ring-gold"
+                />
+              </label>
+              <button type="submit" className="shrink-0 rounded-xl bg-gold px-5 py-3 text-sm font-extrabold text-navy">
+                Search
+              </button>
+            </form>
+            <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
+              <span className="mr-1 font-semibold">Try:</span>
+              {[
+                ['Quezon City', '/agencies/city-quezon-city'],
+                ['Cebu', '/agencies/province-cebu'],
+                ['Makati', '/agencies/city-makati'],
+              ].map(([label, to]) => (
+                <Link key={to} to={to} className="rounded-full border border-white/25 px-2.5 py-1 font-semibold text-slate-200">
+                  {label}
+                </Link>
+              ))}
+              <a
+                href={coaLinks.annualAuditReports}
+                target="_blank"
+                rel="noreferrer"
+                className="ml-2 inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 font-semibold text-white ring-1 ring-white/20"
+              >
+                <BookOpen className="h-3.5 w-3.5" /> Official COA reports <ExternalLink className="h-3 w-3 opacity-70" />
+              </a>
+            </div>
+          </div>
+          <img
+            src="/logo.svg"
+            alt="Na-Audit mascot logo"
+            className="hidden h-36 w-36 shrink-0 rounded-full bg-white p-1.5 shadow-lg lg:block xl:h-44 xl:w-44"
+          />
+        </div>
+      </section>
 
       {overview.loading && <LoadingSkeleton rows={6} />}
       {overview.error && !overview.loading && <ErrorState message={overview.error} onRetry={overview.reload} />}
@@ -96,6 +154,7 @@ export default function Dashboard() {
               value={fmtNum(d.entityCount)}
               sub="Provinces, cities & municipalities in the COA AFR dataset (BetterGov scope)"
               icon={<Building2 className="h-4.5 w-4.5" />}
+              spark={national.slice(-12).map((n) => n.submitted)}
             />
             <StatCard
               label="Fiscal years covered"
@@ -103,6 +162,7 @@ export default function Dashboard() {
               sub={`${d.years?.length ?? 0} years · NGAS → PPSAS → IPSAS accounting eras`}
               icon={<Landmark className="h-4.5 w-4.5" />}
               accent="#d4a843"
+              spark={national.slice(-12).map((n) => n.assetsB)}
             />
             <StatCard
               label="Indexed audit findings"
@@ -110,6 +170,7 @@ export default function Dashboard() {
               sub={fs ? `CY ${fs.yearsCovered[0]}–${fs.yearsCovered[fs.yearsCovered.length - 1]} · ${fmtNum(fs.lguCountWithFindings)} LGUs with findings` : 'Findings summary unavailable from API'}
               icon={<FileSearch className="h-4.5 w-4.5" />}
               accent="#dc2626"
+              spark={fs?.byYear.map((y) => y.count)}
             />
             <StatCard
               label="Recommendations tracked"
@@ -121,13 +182,36 @@ export default function Dashboard() {
           </div>
 
           {latestOpinion && (
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-2xl border border-slate-200 bg-white px-5 py-4">
-              <p className="text-sm font-bold text-navy">Latest published opinions — CY {latestOpinion.year} ({fmtNum(latestOpinion.total)} LGUs)</p>
-              <span className="text-xs text-slate-600"><span className="font-bold text-emerald-700">{fmtNum(latestOpinion.Unmodified)}</span> Unmodified</span>
-              <span className="text-xs text-slate-600"><span className="font-bold text-amber-700">{fmtNum(latestOpinion.Qualified)}</span> Qualified</span>
-              <span className="text-xs text-slate-600"><span className="font-bold text-red-700">{fmtNum((latestOpinion.Adverse ?? 0) + (latestOpinion.Disclaimer ?? 0))}</span> Adverse / Disclaimer</span>
-              <span className="text-xs text-slate-600"><span className="font-bold text-slate-500">{fmtNum(latestOpinion['Not Audited'] ?? 0)}</span> Not Audited</span>
-            </div>
+            <Card className="px-5 py-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <p className="text-sm font-bold text-navy">
+                  Latest published opinions — CY {latestOpinion.year}
+                  <span className="tnum ml-2 font-semibold text-slate-400">{fmtNum(latestOpinion.total)} LGUs</span>
+                </p>
+                <SourceReference label="BetterGov /opinions" href="https://audits.bettergov.ph/docs" />
+              </div>
+              <div className="mt-3 flex h-3.5 w-full overflow-hidden rounded-full bg-slate-100" role="img" aria-label={`Opinion distribution CY ${latestOpinion.year}: ${opinionSegments.map((s) => `${s.label} ${fmtNum(s.value)}`).join(', ')}`}>
+                {opinionSegments.map((s) => (
+                  <span
+                    key={s.label}
+                    style={{ width: `${latestOpinion.total ? (s.value / latestOpinion.total) * 100 : 0}%`, background: s.color }}
+                    title={`${s.label}: ${fmtNum(s.value)}`}
+                  />
+                ))}
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-4">
+                {opinionSegments.map((s) => (
+                  <div key={s.label} className="flex items-center gap-2 text-xs text-slate-600">
+                    <span className="h-2.5 w-2.5 rounded-full" style={{ background: s.color }} />
+                    <span className="font-semibold">{s.label}</span>
+                    <span className="tnum ml-auto font-extrabold text-navy">{fmtNum(s.value)}</span>
+                    <span className="tnum text-slate-400">
+                      {latestOpinion.total ? ((s.value / latestOpinion.total) * 100).toFixed(1) : '0'}%
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </Card>
           )}
 
           <div className="grid gap-5 xl:grid-cols-2">
@@ -239,9 +323,9 @@ export default function Dashboard() {
               { to: '/recommendations', t: 'Track recommendations', d: 'See what the API does and does not publish about implementation — and where the original sits.' },
               { to: '/timeline', t: 'Follow the timeline', d: 'Track one agency’s opinions and recurring finding categories across audit years.' },
             ].map((c) => (
-              <Link key={c.to} to={c.to} className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-brand/40 hover:shadow">
+              <Link key={c.to} to={c.to} className="rounded-xl border border-slate-200 bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
                 <p className="font-display flex items-center gap-1 text-[15px] font-bold text-navy">
-                  {c.t} <ArrowRight className="h-4 w-4 text-brand transition-transform group-hover:translate-x-0.5" />
+                  {c.t} <ArrowRight className="h-4 w-4 text-brand" />
                 </p>
                 <p className="mt-1.5 text-sm leading-relaxed text-slate-500">{c.d}</p>
               </Link>

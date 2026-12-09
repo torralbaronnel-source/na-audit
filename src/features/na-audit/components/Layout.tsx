@@ -116,6 +116,7 @@ export default function Layout() {
     <div className="min-h-screen bg-paper">
       {/* Top navigation (BetterGov-style): full-width content, big tap targets */}
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 shadow-[0_1px_0_rgba(15,23,42,0.03)] backdrop-blur">
+        <span className="block h-[3px] bg-gradient-to-r from-navy via-brand to-gold" aria-hidden="true" />
         <div className="mx-auto flex max-w-[1440px] items-center gap-3 px-4 py-2.5 sm:px-6">
           <Brand />
           <p className="ml-2 hidden items-center gap-1.5 text-xs text-slate-500 2xl:flex">

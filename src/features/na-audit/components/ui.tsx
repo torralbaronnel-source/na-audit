@@ -18,9 +18,12 @@ export function PageHeader({
     <div className="fade-up mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="max-w-3xl">
         {eyebrow && (
-          <p className="mb-1 text-[11px] font-bold uppercase tracking-[0.18em] text-brand">{eyebrow}</p>
+          <p className="mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-brand">
+            <span className="h-[3px] w-7 rounded-full bg-gold" aria-hidden="true" />
+            {eyebrow}
+          </p>
         )}
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-navy sm:text-3xl">{title}</h1>
+        <h1 className="font-display text-2xl font-extrabold tracking-tight text-navy sm:text-[32px] sm:leading-tight">{title}</h1>
         {description && <p className="mt-2 text-sm leading-relaxed text-slate-500">{description}</p>}
       </div>
       {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
@@ -30,9 +33,38 @@ export function PageHeader({
 
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <section className={cn('rounded-2xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]', className)}>
+    <section className={cn('rounded-xl border border-slate-200 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.06)]', className)}>
       {children}
     </section>
+  );
+}
+
+function Sparkline({ data, color }: { data: number[]; color: string }) {
+  if (data.length < 2) return null;
+  const w = 120;
+  const h = 32;
+  const min = Math.min(...data);
+  const max = Math.max(...data);
+  const range = max - min || 1;
+  const pts = data.map((v, i) => {
+    const x = (i / (data.length - 1)) * w;
+    const y = h - 3 - ((v - min) / range) * (h - 6);
+    return [x, y] as const;
+  });
+  const line = pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+  const area = `0,${h} ${line} ${w},${h}`;
+  const gid = `spark-${color.replace('#', '')}`;
+  return (
+    <svg viewBox={`0 0 ${w} ${h}`} className="mt-3 h-8 w-full" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={color} stopOpacity={0.28} />
+          <stop offset="100%" stopColor={color} stopOpacity={0.02} />
+        </linearGradient>
+      </defs>
+      <polygon points={area} fill={`url(#${gid})`} />
+      <polyline points={line} fill="none" stroke={color} strokeWidth={1.8} strokeLinejoin="round" strokeLinecap="round" />
+    </svg>
   );
 }
 
@@ -54,28 +86,38 @@ export function StatCard({
   sub,
   icon,
   accent = '#1d4ed8',
+  spark,
 }: {
   label: string;
   value: ReactNode;
   sub?: string | undefined;
   icon?: ReactNode;
   accent?: string | undefined;
+  spark?: number[] | undefined;
 }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-      <div className="flex items-start justify-between">
+    <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
+      <span className="absolute inset-x-0 top-0 h-[3px]" style={{ background: accent }} aria-hidden="true" />
+      <div className="flex items-start justify-between gap-2">
         <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">{label}</p>
         {icon && (
-          <span className="grid h-8 w-8 place-items-center rounded-lg" style={{ background: `${accent}14`, color: accent }}>
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg" style={{ background: `${accent}14`, color: accent }}>
             {icon}
           </span>
         )}
       </div>
-      <p className="tnum mt-2 font-display text-[26px] font-extrabold leading-none text-navy">{value}</p>
+      <p className="tnum mt-2.5 font-display text-[28px] font-extrabold leading-none tracking-tight text-navy">{value}</p>
+      {spark && <Sparkline data={spark} color={accent} />}
       {sub && <p className="mt-2 text-xs leading-relaxed text-slate-500">{sub}</p>}
     </div>
   );
 }
+
+/** Shared dense-table classes (BetterGov-style data tables). */
+export const thCls = 'px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-slate-400 bg-slate-50 border-b border-slate-200 whitespace-nowrap';
+export const thNumCls = 'px-4 py-3 text-right text-[11px] font-bold uppercase tracking-wider text-slate-400 bg-slate-50 border-b border-slate-200 whitespace-nowrap';
+export const tdCls = 'px-4 py-3 text-sm text-slate-600 whitespace-nowrap';
+export const tdNumCls = 'tnum px-4 py-3 text-right text-sm text-slate-700 whitespace-nowrap';
 
 export function OpinionBadge({ opinion }: { opinion: string | null | undefined }) {
   return (
