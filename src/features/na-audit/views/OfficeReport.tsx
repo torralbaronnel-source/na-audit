@@ -161,7 +161,7 @@ export default function OfficeReport() {
     );
   }
   laymanSummary.push(
-    `Paano basahin ang report na ito? (1) Tingnan ang hatol ni COA (opinion) — dito nagsisimula ang kwento. (2) Basahin ang findings sa ibaba sa orihinal na salita ni COA. (3) Gamitin ang "Paliwanag" sa bawat finding kung may hindi malinaw na termino, o ang buong Glossary. Ang orihinal na COA report pa rin ang pinaka-authoritative.`,
+    `Paano basahin ang report na ito? (1) Tingnan ang hatol ni COA (opinion) — dito nagsisimula ang kwento. (2) Basahin ang findings sa ibaba sa orihinal na salita ni COA. (3) Gamitin ang "Paliwanag" sa bawat finding kung may hindi malinaw na termino, o ang buong Glossary. Para malaman kung naayos na ng opisina ang mga isyu, hanapin ang kanilang AAPSI at ang susunod na COA report — may gabay sa Recommendation Tracker kung saan ito makikita. Ang orihinal na COA report pa rin ang pinaka-authoritative.`,
   );
 
   return (

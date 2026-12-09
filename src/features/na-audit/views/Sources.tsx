@@ -11,6 +11,7 @@ import {
 import { coaLinks, COA_NOTE } from "../services/api/coaApi";
 import { GOV_SOURCES } from "../services/api/governmentSources";
 import { Card, CardHeader, ErrorState, LoadingSkeleton, PageHeader } from "../components/ui";
+import SourceTrail from "../components/SourceTrail";
 import { fmtNum } from "../lib/format";
 
 function StatusRow({ label, ok, detail }: { label: string; ok: boolean | null; detail: string }) {
@@ -286,9 +287,14 @@ export default function Sources() {
             </p>
             <p>
               <span className="font-bold text-navy">Recommendations.</span> The API does not publish
-              recommendation text or implementation status. Na-Audit therefore shows “Not Available
-              in API” on the tracker and groups findings only as <em>unverified candidate</em>{" "}
-              recurrences by agency + category.
+              recommendation text or implementation status. Those records live in documents: each
+              agency/LGU's AAPSI (submitted to COA, usually posted on the office's transparency
+              page) and the “Status of Implementation” chapter (Part III) of the next COA Annual
+              Audit Report. Na-Audit's tracker therefore points to those official sources (and to
+              the in-browser COA PDF Reader) instead of inventing a status, and groups findings only
+              as <em>unverified candidate</em> recurrences. Note: fdpp.dilg.gov.ph currently does
+              not resolve in DNS (verified Dec 2026), so LGU Full Disclosure postings are reached
+              via LGU and DILG regional pages instead.
             </p>
             <p>
               <span className="font-bold text-navy">Client-side processing.</span> All filtering,
@@ -303,6 +309,8 @@ export default function Sources() {
           </div>
         </Card>
       </div>
+
+      <SourceTrail className="mt-5" />
 
       <Card className="mt-5">
         <CardHeader title="Accounting eras & bulk archives" sub="From GET /api/v1/sources (live)" />

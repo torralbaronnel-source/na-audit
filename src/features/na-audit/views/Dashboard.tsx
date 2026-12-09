@@ -231,8 +231,8 @@ export default function Dashboard() {
             />
             <StatCard
               label="Recommendations tracked"
-              value="Not in API"
-              sub="Implementation status is not published by the BetterGov API — Na-Audit reports it as unavailable, never guesses. See Recommendation Tracker."
+              value="AAPSI docs"
+              sub="Implementation status lives in each office's AAPSI and the next COA report (Part III) — the Recommendation Tracker shows exactly where to look."
               icon={<TriangleAlert className="h-4.5 w-4.5" />}
               accent="#d97706"
             />

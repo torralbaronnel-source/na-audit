@@ -193,6 +193,19 @@ export const GLOSSARY: GlossaryTerm[] = [
       "Ang payo o utos ni COA kung paano aayusin ang problema. Ito ang dapat sundan ng opisina — at dito umiikot ang tanong na 'Naaksyunan na ba?'",
   },
   {
+    term: "AAPSI",
+    short:
+      "Agency Action Plan and Status of Implementation — the agency's own report to COA on actions taken per recommendation.",
+    tagalog:
+      "Ito ang 'sagot' ng opisina kay COA: nakasulat dito ang plano nila para sa bawat rekomendasyon at kung ano na ang status — nagawa na ba, ginagawa pa lang, o hindi pa. Isinusumite ito ng bawat ahensya/LGU kay COA at karamihan ay pinopost ito sa kanilang website. Dito mo makikita kung naaksyunan na ba talaga.",
+  },
+  {
+    term: "action plan",
+    short: "The agency's concrete steps and schedule to fix an audit issue.",
+    tagalog:
+      "Ang listahan ng mga hakbang ng opisina: ano ang gagawin, sino ang responsable, at kailan matatapos. Bahagi ito ng AAPSI.",
+  },
+  {
     term: "audit opinion",
     short: "COA's overall judgment on the financial statements.",
     tagalog:

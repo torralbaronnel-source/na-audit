@@ -82,4 +82,4 @@ export function findRecurrences(findings: AuditFinding[]): RecurrenceGroup[] {
 }
 
 export const RECOMMENDATION_NOTE =
-  "The BetterGov API publishes COA audit opinions and itemised findings (CY 2017–2025) but does not publish recommendation implementation status. Na-Audit therefore reports implementation as “Not Available in API” rather than guessing.";
+  "The BetterGov API publishes COA audit opinions and itemised findings (CY 2017–2025), but implementation status lives in documents: each agency/LGU's AAPSI (Agency Action Plan and Status of Implementation, submitted to COA) and the “Status of Implementation” chapter (Part III) of the next COA Annual Audit Report. Na-Audit points to those official records instead of guessing a status here.";

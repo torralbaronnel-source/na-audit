@@ -88,8 +88,9 @@ export default function About() {
             <Link to="/recommendations" className="font-bold text-brand hover:underline">
               Recommendation Tracker
             </Link>{" "}
-            says “Not Available in API” where that is the truth, flags recurring finding categories
-            as unverified candidates, and sends you to the original COA volume for the documented
+            points you to where the answer actually lives — the office’s AAPSI and the next COA
+            Annual Audit Report (Part III status chapter) — flags recurring finding categories as
+            unverified candidates, and sends you to the original COA volume for the documented
             answer.
           </p>
           <p>

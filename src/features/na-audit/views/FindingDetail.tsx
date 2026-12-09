@@ -5,6 +5,7 @@ import { useApi } from "../hooks/useApi";
 import { getLgu } from "../services/api/betterGovApi";
 import { coaLinks } from "../services/api/coaApi";
 import { flattenFindings, RECOMMENDATION_NOTE } from "../services/adapters/auditAdapter";
+import SourceTrail from "../components/SourceTrail";
 import {
   Card,
   CardHeader,
@@ -194,7 +195,7 @@ export default function FindingDetail() {
                   Implementation status
                 </p>
                 <div className="mt-1">
-                  <StatusBadge label="Not Available in API" tone="amber" />
+                  <StatusBadge label="In AAPSI / next COA report" tone="amber" />
                 </div>
               </div>
               <div>
@@ -251,6 +252,8 @@ export default function FindingDetail() {
           </Card>
         </div>
       </div>
+
+      <SourceTrail className="mt-5" />
     </div>
   );
 }

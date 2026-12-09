@@ -4,6 +4,7 @@ import { Info } from "lucide-react";
 import { useApi } from "../hooks/useApi";
 import { getLgu } from "../services/api/betterGovApi";
 import AgencyPicker from "../components/AgencyPicker";
+import SourceTrail from "../components/SourceTrail";
 import {
   findRecurrences,
   flattenFindings,
@@ -50,10 +51,12 @@ export default function Recommendations() {
           compliance.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <StatusBadge label="Implementation: Not Available in API" tone="amber" />
+          <StatusBadge label="Implementation: in AAPSI / next COA report" tone="amber" />
           <StatusBadge label="Evidence: Source Document Only" />
         </div>
       </div>
+
+      <SourceTrail />
 
       <Card className="mb-5">
         <CardHeader
@@ -131,10 +134,11 @@ export default function Recommendations() {
                 With documented status
               </p>
               <p className="mt-2 font-display text-[26px] font-extrabold text-amber-600">
-                0 — not published
+                0 in API
               </p>
               <p className="mt-1 text-xs text-slate-500">
-                No implementation status in the API; not a claim of failure
+                Ang status ay nasa AAPSI at COA reports — gabay sa itaas; hindi ito claim ng
+                pagkabigo
               </p>
             </div>
           </div>
@@ -189,7 +193,10 @@ export default function Recommendations() {
                           {f.text}
                         </p>
                         <div className="mt-2 flex flex-wrap gap-2">
-                          <StatusBadge label="Implementation: Not Available in API" tone="amber" />
+                          <StatusBadge
+                            label="Implementation: in AAPSI / next COA report"
+                            tone="amber"
+                          />
                           <StatusBadge label="Evidence: Source Document Only" />
                         </div>
                       </li>
