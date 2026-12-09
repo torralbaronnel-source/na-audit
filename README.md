@@ -1,14 +1,18 @@
-# Welcome to your Lovable project
+# Na-Audit
+
+Bring this GitHub repo into Lovable: https://github.com/torralbaronnel-source/na-audit
+
+It's a public repo — Na-Audit, a frontend-only React + TypeScript + Vite + Tailwind + Recharts portal over Philippine COA audit reports via the BetterGov.ph API (no backend, no keys). Import it as-is so it builds, previews and behaves the same as the original, keeping its pages, data sources and behaviour.
 
 This project was built with [Lovable](https://lovable.dev).
 
 ## Build with Lovable
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/35d1fe0d-43b3-40a3-b7c2-6ed00100c8dc).
 
 - **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
 ## Development
 
@@ -20,10 +24,3 @@ cd <repository-name>
 npm i
 npm run dev
 ```
-
-## Built with
-
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
