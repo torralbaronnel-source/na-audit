@@ -29,8 +29,8 @@ export default function SourceTrail({ className }: { className?: string }) {
             <strong className="text-navy">Ang AAPSI ng opisina.</strong> Bawat ahensya at LGU ay
             nagsusumite kay COA ng <em>Agency Action Plan and Status of Implementation</em> (AAPSI)
             — dito nila isinulat ang plano nila at kung ano na ang status ng bawat rekomendasyon
-            (nagawana, ginagawa, o hindi pa). Karamihan ay pinopost ito sa transparency page ng
-            kanilang official website.{" "}
+            (nagagawa na, ginagawa pa lang, o hindi pa). Karamihan ay pinopost ito sa transparency
+            page ng kanilang official website.{" "}
             <span className="font-semibold text-slate-700">
               Tip: i-search ang “AAPSI” kasama ang pangalan ng opisina.
             </span>
