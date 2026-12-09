@@ -38,6 +38,7 @@ const NAV_GROUPS = [
       { to: '/findings', label: 'Audit Findings', icon: SearchCheck, desc: 'COA observations in their own words' },
       { to: '/recommendations', label: 'Recommendation Tracker', icon: ListChecks, desc: 'Naaksyunan na ba? Follow-up status' },
       { to: '/timeline', label: 'Accountability Timeline', icon: GitBranch, desc: 'Year-by-year history per agency' },
+      { to: '/pdf-reader', label: 'COA PDF Reader', icon: BookOpen, desc: 'Open & search a COA PDF locally' },
     ],
   },
 ];

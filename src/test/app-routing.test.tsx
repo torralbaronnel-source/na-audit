@@ -22,6 +22,7 @@ describe("App routing", () => {
     ["/agencies/province-cebu/report", "/agencies_/$slug/report"],
     ["/regions", "/regions"],
     ["/regions/NCR", "/regions_/$code"],
+    ["/pdf-reader", "/pdf-reader"],
     ["/reports", "/reports"],
     ["/reports/2025", "/reports_/$year"],
     ["/findings", "/findings"],
